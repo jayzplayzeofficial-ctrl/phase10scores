@@ -95,6 +95,10 @@ button.pill{border:1px solid #6d5fa8;padding:7px 11px;min-height:34px}
 .stand{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .chor{position:fixed;z-index:40;pointer-events:none;white-space:nowrap;font-size:clamp(52px,12vw,110px);font-weight:900;color:#fff;text-shadow:0 0 6px #000,0 0 14px #ff10f0,0 0 30px #ff10f0;animation:chor 4s ease-out forwards}
 @keyframes chor{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}10%{opacity:1;transform:translate(-50%,-70%) scale(1.15) rotate(var(--r))}55%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),-320%) scale(1.3) rotate(var(--r))}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:7px}.chip{display:flex}.chip button:first-child{border-radius:12px 0 0 12px}.chip button:last-child{border-radius:0 12px 12px 0;border-left:0;color:var(--muted)}
+.player.setup-row{grid-template-columns:minmax(0,1fr) auto auto auto}
+.handle{touch-action:none;cursor:grab;font-size:24px;padding:6px 8px;color:var(--muted);-webkit-user-select:none;user-select:none}
+.player.dragging{border-color:var(--accent2);box-shadow:0 0 12px var(--accent2);background:var(--panel2)}
 </style>
 </head>
 <body><main>
@@ -103,7 +107,7 @@ button.pill{border:1px solid #6d5fa8;padding:7px 11px;min-height:34px}
 <section id="gameView">
 <div class="panel" id="setup">
 <h2>Nieuw spel</h2><div class="row"><input id="newName" placeholder="Naam van speler" maxlength="22"><button onclick="addPlayer()">+ Toevoegen</button></div>
-<div id="setupPlayers" class="players" style="margin-top:12px"></div>
+<div id="knownNames"></div><div id="setupPlayers" class="players" style="margin-top:12px"></div>
 <div class="row between" style="margin-top:14px"><span class="small">Wie deelt de eerste ronde?</span><select id="firstDealer" style="background:#11101d;color:white;border:1px solid var(--line);border-radius:10px;padding:10px"></select></div>
 <div class="actions"><button onclick="startGame()">Start spel</button></div><div class="note">Voeg minimaal 2 spelers toe. Namen kun je later opnieuw instellen via een nieuw spel.</div>
 </div>
@@ -129,9 +133,31 @@ let state={players:[],dealer:0,round:1,history:[],started:false,finished:false};
 const $=id=>document.getElementById(id);
 function save(){localStorage.setItem('phase10-score-v1',JSON.stringify(state))}
 function load(){try{const x=JSON.parse(localStorage.getItem('phase10-score-v1'));if(x&&Array.isArray(x.players)){state=x}}catch(e){}}
-function addPlayer(){let n=$('newName').value.trim();if(!n)return;if(state.players.some(p=>p.name.toLowerCase()===n.toLowerCase())){alert('Deze naam bestaat al.');return}state.players.push({name:n,phase:1,total:0});$('newName').value='';renderSetup()}
-function removePlayer(i){state.players.splice(i,1);renderSetup()}
-function renderSetup(){$('setupPlayers').innerHTML=state.players.map((p,i)=>`<div class="player"><strong>${esc(p.name)}</strong><span class="pill">Speler ${i+1}</span><button class="ghost" onclick="removePlayer(${i})">✕</button></div>`).join('')||'<div class="empty">Voeg spelers toe om te beginnen.</div>';$('firstDealer').innerHTML=state.players.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('')}
+let known=[];
+try{const k=JSON.parse(localStorage.getItem('phase10-names'));if(Array.isArray(k))known=k}catch(e){}
+function saveKnown(){try{localStorage.setItem('phase10-names',JSON.stringify(known))}catch(e){}}
+function remember(n){if(!known.some(k=>k.toLowerCase()===n.toLowerCase())){known.push(n);saveKnown()}}
+const inGame=n=>state.players.some(p=>p.name.toLowerCase()===n.toLowerCase());
+function join(n){if(inGame(n))return false;state.players.push({name:n,phase:1,total:0});remember(n);save();renderSetup();return true}
+function addPlayer(){const n=$('newName').value.trim();if(!n)return;if(!join(n))return alert('Deze naam bestaat al.');$('newName').value=''}
+function removePlayer(i){state.players.splice(i,1);save();renderSetup()}
+function forgetName(i){if(!confirm(known[i]+' uit de onthouden namen verwijderen?'))return;known.splice(i,1);saveKnown();renderSetup()}
+function renderSetup(){
+const free=known.map((n,i)=>[n,i]).filter(([n])=>!inGame(n));
+$('knownNames').innerHTML=free.length?`<div class="small" style="margin-top:12px">Eerder meegespeeld · tik om toe te voegen</div><div class="chips">${free.map(([n,i])=>`<span class="chip"><button type="button" class="secondary" onclick="join(known[${i}])">+ ${esc(n)}</button><button type="button" class="secondary" onclick="forgetName(${i})" aria-label="Vergeet ${esc(n)}">✕</button></span>`).join('')}</div>`:'';
+const sel=$('firstDealer'),dealer=sel.options[sel.selectedIndex]?.text;
+$('setupPlayers').innerHTML=state.players.map((p,i)=>`<div class="player setup-row" data-i="${i}"><strong>${esc(p.name)}</strong><span class="pill">Speler ${i+1}</span><button class="ghost" onclick="removePlayer(${i})" aria-label="Verwijder ${esc(p.name)}">✕</button><span class="handle" onpointerdown="startDrag(event,this)" aria-label="Versleep ${esc(p.name)}">☰</span></div>`).join('')||'<div class="empty">Voeg spelers toe om te beginnen.</div>';
+sel.innerHTML=state.players.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('');
+const k=state.players.findIndex(p=>esc(p.name)===esc(dealer??''));if(k>=0)sel.value=k}
+function startDrag(e,handle){e.preventDefault();const row=handle.closest('.setup-row'),list=$('setupPlayers');row.classList.add('dragging');
+const move=ev=>{ev.preventDefault();
+let prev=row.previousElementSibling,next=row.nextElementSibling;
+while(prev&&ev.clientY<prev.getBoundingClientRect().top+prev.offsetHeight/2){list.insertBefore(prev,row.nextElementSibling);prev=row.previousElementSibling}
+next=row.nextElementSibling;
+while(next&&ev.clientY>next.getBoundingClientRect().top+next.offsetHeight/2){list.insertBefore(next,row);next=row.nextElementSibling}};
+const end=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);
+state.players=[...list.querySelectorAll('.setup-row')].map(r=>state.players[r.dataset.i]);save();renderSetup()};
+addEventListener('pointermove',move,{passive:false});addEventListener('pointerup',end);addEventListener('pointercancel',end)}
 function startGame(){if(state.players.length<2){alert('Voeg minimaal 2 spelers toe.');return}state.players.forEach(p=>{p.phase=1;p.total=0});state.dealer=+$('firstDealer').value||0;state.round=1;state.history=[];state.started=true;state.finished=false;state.early=false;delete state.winner;delete state.winners;save();render()}
 function showTab(t){$('gameView').classList.toggle('hidden',t!=='game');$('scoreView').classList.toggle('hidden',t!=='score');$('tabScore').className=t==='score'?'active':'secondary';$('historyView').classList.toggle('hidden',t!=='history');$('tabGame').className=t==='game'?'active':'secondary';$('tabHistory').className=t==='history'?'active':'secondary';if(t==='history')renderHistory();if(t==='score'){scrollTo({top:0,behavior:'instant'});fitScore()}}
 function render(){ $('setup').classList.toggle('hidden',state.started);$('activeGame').classList.toggle('hidden',!state.started);if(!state.started){renderSetup();$('scoreboard').innerHTML='<div class="empty">Start eerst een spel.</div>';$('scoreActions').innerHTML='';return}
@@ -240,7 +266,7 @@ const c=document.createElement('div');c.className='chor';c.textContent='Chor!!';
 c.style.left=(25+Math.random()*50)+'%';c.style.top=Math.max(e.clientY,innerHeight*.45)+'px';
 c.style.setProperty('--r',(Math.random()*30-15)+'deg');c.style.setProperty('--x',(Math.random()*120-60)+'px');
 document.body.appendChild(c);setTimeout(()=>c.remove(),4000)});
-load();render();
+load();state.players.forEach(p=>remember(p.name));render();
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}</script>
 </body></html>
