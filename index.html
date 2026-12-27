@@ -164,7 +164,7 @@ const end=ev=>{if(ev.pointerId!==e.pointerId)return;removeEventListener('pointer
 if(ev.type==='pointercancel'){to=from;rows.forEach(r=>{if(r!==row)r.style.transform=''})}
 const target=to>from?tops[to]+rows[to].offsetHeight-h-tops[from]:tops[to]-tops[from];
 row.style.transition='transform .28s cubic-bezier(.2,.8,.3,1.4)';row.style.transform=`translateY(${target}px)`;
-setTimeout(()=>{state.players.splice(to,0,...state.players.splice(from,1));save();renderSetup();dragging=false},290)};
+setTimeout(()=>{state.players.splice(to,0,...state.players.splice(from,1));save();renderSetup();if(to!==from)$('firstDealer').value=0;dragging=false},290)};
 addEventListener('pointermove',move,{passive:false});addEventListener('pointerup',end);addEventListener('pointercancel',end)}
 function startGame(){if(dragging)return;if(state.players.length<2){alert('Voeg minimaal 2 spelers toe.');return}state.players.forEach(p=>{p.phase=1;p.total=0});state.dealer=+$('firstDealer').value||0;state.round=1;state.history=[];state.started=true;state.finished=false;state.early=false;delete state.winner;delete state.winners;save();render()}
 function showTab(t){$('gameView').classList.toggle('hidden',t!=='game');$('scoreView').classList.toggle('hidden',t!=='score');$('tabScore').className=t==='score'?'active':'secondary';$('historyView').classList.toggle('hidden',t!=='history');$('tabGame').className=t==='game'?'active':'secondary';$('tabHistory').className=t==='history'?'active':'secondary';if(t==='history')renderHistory();if(t==='score'){scrollTo({top:0,behavior:'instant'});fitScore()}}
