@@ -16,7 +16,14 @@ main{max-width:760px;margin:auto;padding:22px 16px 48px}.top{display:flex;align-
 .tab button#tabScore,.tab button#tabHistory{flex:1.35}
 .pts{padding:12px 4px;min-height:52px;background:#11101d;color:var(--txt);border:1px solid var(--line);font-size:20px;font-weight:850;width:100%}
 .pts.auto{border-color:var(--accent2);color:var(--accent2);font-size:14px}
-#customPoints{flex:1}.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:12px 0;max-height:55vh;overflow-y:auto}
+#customPoints{flex:1}.roundrow{grid-template-columns:50px minmax(0,1fr) 44px 76px;gap:8px}
+.tot{text-align:center;font-weight:900;font-size:18px}.tot span{display:block;font-size:11px;font-weight:500;color:var(--muted)}
+.neon{position:relative;padding:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.neon.done::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:62px;font-weight:900;color:#39ff14;text-shadow:0 0 6px #000,0 0 14px #39ff14;animation:pop .25s ease-out}
+.grid5 button.g{border:2px solid #39ff14}.grid5 button.b{border:2px solid #00b7ff}.grid5 button.r{border:2px solid #ff3b4e}
+.who{min-width:0;overflow-wrap:anywhere}.who strong{font-size:24px;font-weight:900;line-height:1.15}.who .checkline{margin-top:8px}
+.who strong.isdealer,#dealerName{color:#ffd60a;text-shadow:0 0 10px #ffd60a88}#dealerName{font-size:22px}
+.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:12px 0;max-height:55vh;overflow-y:auto}
 .grid5 button{padding:13px 0;background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
 .grid5 button.sel{background:var(--accent2);color:#10201e}
 .lane{margin-bottom:14px}.lane-name{display:flex;justify-content:space-between;font-weight:800;margin-bottom:5px}
@@ -33,8 +40,9 @@ main{max-width:760px;margin:auto;padding:22px 16px 48px}.top{display:flex;align-
 .popup img{width:100%;max-height:55vh;object-fit:contain;border-radius:12px}
 .confetti{position:fixed;top:-14px;width:9px;height:14px;z-index:30;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
-.roundrow{grid-template-columns:54px minmax(0,1fr) 84px;gap:10px}
+.roundrow{grid-template-columns:50px minmax(0,1fr) 44px 76px;gap:8px}
 .neon{align-self:stretch;display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:200;line-height:1;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 4px #fff,0 0 10px var(--n),0 0 22px var(--n),0 0 40px var(--n);border:1.5px solid var(--n);border-radius:14px;box-shadow:0 0 8px var(--n),inset 0 0 8px var(--n)}
+.neon{position:relative;padding:0;background:none}
 button.pill{border:1px solid #6d5fa8;padding:7px 11px;min-height:34px}
 .overlay{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;padding:24px;z-index:10}
 .popup{width:100%;max-width:340px;background:var(--panel);border:1px solid var(--accent);border-radius:20px;padding:22px;text-align:center;animation:pop .22s ease-out}
@@ -47,10 +55,27 @@ button.pill{border:1px solid #6d5fa8;padding:7px 11px;min-height:34px}
 @keyframes slideIn{from{transform:translateX(40px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.confetti{display:none}.car{transition:none}.step div{animation:none}.popup,.slide-in{animation:none}.toast{transition:none}}
 @media(max-width:430px){main{padding:17px 12px 36px}.panel{padding:14px}.phase-grid{grid-template-columns:1fr}.logo{font-size:29px}}
+.theme{background:var(--panel2);color:var(--txt);border:1px solid var(--line);font-size:22px;width:48px;height:48px;padding:0}
+:root.light{color-scheme:light;--bg:#f5f3ff;--panel:#fff;--panel2:#ede9fe;--line:#d6d0ee;--txt:#1c1833;--muted:#625d7c;--accent:#7c3aed;--accent2:#0f766e}
+.light body{background:radial-gradient(ellipse at 20% -10%,#ddd6fe 0,transparent 48%),var(--bg)}
+.light .panel{background:#fff;box-shadow:0 8px 24px #4c1d9514}
+.light input,.light .pts,.light .track,.light #firstDealer{background:#fff!important;color:var(--txt)!important}
+.light .track{background:repeating-linear-gradient(90deg,#00000014 0 2px,transparent 2px 10%),#f5f3ff!important}
+.light .player,.light .phase,.light .award,.light .kt>div{background:#f7f5ff;border:1px solid var(--line)}
+.light button:not(.secondary):not(.ghost):not(.pts):not(.pill):not(.neon):not(.theme):not(.grid5 button){color:#fff}
+.light .grid5 button{color:var(--txt)}.light .grid5 button.sel{background:#99f6e4}
+.light .grid5 button.g{border-color:#16a34a}.light .grid5 button.b{border-color:#2563eb}.light .grid5 button.r{border-color:#dc2626}
+.light .tab button.active,.light .toast{color:#fff}
+.light button.pill,.light .pill{background:#ede9fe;color:#5b21b6}
+.light button.danger{background:#ffe4e6;color:#9f1239}
+.light .winner{background:#ede9fe}
+.light .neon{background:#17152b}
+.light .phase strong{filter:brightness(.55)}
+.light .who strong.isdealer,.light #dealerName{color:#b45309;text-shadow:none}
 </style>
 </head>
 <body><main>
-<header class="top"><div><div class="brand">KAARTSPEL · SCORE-APP</div><div class="logo">PHASE <span style="color:var(--accent)">10</span></div><div class="sub">Het scoreblad voor jullie spelavond</div></div><div style="font-size:34px">🃏</div></header>
+<header class="top"><div><div class="brand">KAARTSPEL · SCORE-APP</div><div class="logo">PHASE <span style="color:var(--accent)">10</span></div><div class="sub">Het scoreblad voor jullie spelavond</div></div><button type="button" class="theme" id="themeBtn" onclick="toggleTheme()">☀️</button></header>
 <div class="tab"><button id="tabGame" class="active" onclick="showTab('game')">Spel</button><button id="tabScore" class="secondary" onclick="showTab('score')">Tussenstand</button><button id="tabLive" class="secondary" onclick="showTab('live')">Live</button><button id="tabHistory" class="secondary" onclick="showTab('history')">Geschiedenis</button></div>
 <section id="gameView">
 <div class="panel" id="setup">
@@ -89,23 +114,25 @@ function showTab(t){$('gameView').classList.toggle('hidden',t!=='game');$('liveV
 function render(){ if(!$('liveView').classList.contains('hidden'))renderDashboard();
 $('setup').classList.toggle('hidden',state.started);$('activeGame').classList.toggle('hidden',!state.started);if(!state.started){renderSetup();$('scoreboard').innerHTML='<div class="empty">Start eerst een spel.</div>';return}
 $('roundTitle').textContent='Ronde '+state.round;$('dealerName').textContent=state.players[state.dealer]?.name||'—';
-$('roundInputs').innerHTML=state.players.map((p,i)=>`<div class="roundrow"><div class="neon" aria-hidden="true" style="--n:${neon[Math.min(p.phase,11)-1]}${p.phase===10?';font-size:40px':''}">${p.phase>10?'✓':p.phase}</div><div><strong>${esc(p.name)}</strong><div class="small">Fase ${p.phase} · ${esc(phases[p.phase-1]||'Klaar!')}</div><label class="checkline"><input type="checkbox" id="done${i}"> Fase gehaald</label></div><button type="button" class="pts" id="points${i}" data-v="" onclick="openPoints(${i})" aria-label="Strafpunten ${esc(p.name)}">Kies</button></div>`).join('');
+$('roundInputs').innerHTML=state.players.map((p,i)=>`<div class="roundrow"><button type="button" class="neon" id="neon${i}" onclick="toggleDone(${i})" aria-pressed="false" aria-label="Fase gehaald voor ${esc(p.name)}" style="--n:${neon[Math.min(p.phase,11)-1]}${p.phase===10?';font-size:40px':''}">${p.phase>10?'✓':p.phase}</button><div class="who"><strong class="${i===state.dealer?'isdealer':''}">${esc(p.name)}</strong><label class="checkline"><input type="checkbox" id="done${i}" onchange="syncDone(${i})"> Fase gehaald</label></div><div class="tot">${p.total}<span>totaal</span></div><button type="button" class="pts" id="points${i}" data-v="" onclick="openPoints(${i})" aria-label="Strafpunten ${esc(p.name)}">Kies</button></div>`).join('');
 $('scoreboard').innerHTML=state.players.map(p=>`<div class="player"><div class="grow"><strong>${esc(p.name)}</strong><div class="small">${p.phase>10?'Alle fases gehaald':'Fase '+p.phase+' van 10'}</div></div><button class="pill" onclick="showPhase(${p.phase})">${p.phase>10?'Klaar':p.phase+'/10'}</button><div class="score">${p.total}</div></div>`).join('');
 $('phaseList').innerHTML=phases.map((p,i)=>`<div class="phase"><strong style="color:${neon[i]}">Fase ${i+1}</strong><br>${p}</div>`).join('');
 if(state.finished){$('roundInputs').innerHTML='<div class="empty">Het spel is afgelopen. Bekijk de winnaar in het tabblad Tussenstand.</div>'}
 }
 let picking=0;
 function openPoints(i){picking=i;const cur=$('points'+i).dataset.v;$('pointsName').textContent=state.players[i].name;
-$('pointsGrid').innerHTML=Array.from({length:30},(_,k)=>(k+1)*5).map(v=>`<button class="${cur===String(v)?'sel':''}" onclick="pickPoints(${v})">${v}</button>`).join('');
+$('pointsGrid').innerHTML=Array.from({length:30},(_,k)=>(k+1)*5).map(v=>`<button class="${v<=50?'g':v<=100?'b':'r'}${cur===String(v)?' sel':''}" onclick="pickPoints(${v})">${v}</button>`).join('');
 $('customPoints').value=cur&&(+cur>150||+cur%5||cur==='0')?cur:'';$('pointsPopup').classList.remove('hidden');const sel=$('pointsGrid').querySelector('.sel');$('pointsGrid').scrollTop=sel?sel.offsetTop-$('pointsGrid').offsetTop-60:0}
 function pickCustom(){const t=$('customPoints').value,v=Number(t);if(t===''||!Number.isInteger(v)||v<0){toast('Vul een heel getal in');return}pickPoints(v)}
+function syncDone(i){const on=$('done'+i).checked;$('neon'+i).classList.toggle('done',on);$('neon'+i).setAttribute('aria-pressed',on)}
+function toggleDone(i){if(state.players[i].phase>10)return;$('done'+i).checked=!$('done'+i).checked;syncDone(i)}
 function closePoints(){$('pointsPopup').classList.add('hidden')}
 function setPoints(i,v,auto){const b=$('points'+i);b.dataset.v=v;b.dataset.auto=auto?'1':'';b.classList.toggle('auto',!!auto);b.innerHTML=auto?'🏆 0<br>winnaar':v===''?'Kies':v}
 function pickPoints(v){
-state.players.forEach((p,i)=>{if($('points'+i).dataset.auto){setPoints(i,'');$('done'+i).checked=false}});
+state.players.forEach((p,i)=>{if($('points'+i).dataset.auto){setPoints(i,'');$('done'+i).checked=false;syncDone(i)}});
 setPoints(picking,String(v));closePoints();
 const open=state.players.map((p,i)=>i).filter(i=>$('points'+i).dataset.v==='');
-if(open.length===1){const w=open[0];setPoints(w,'0',true);$('done'+w).checked=true;toast('🏆 '+state.players[w].name+' wint deze ronde')}}
+if(open.length===1){const w=open[0];setPoints(w,'0',true);$('done'+w).checked=true;syncDone(w);toast('🏆 '+state.players[w].name+' wint deze ronde')}}
 function saveRound(){if(state.finished)return;
 if(state.players.some((p,i)=>$('points'+i).dataset.v==='')){toast('Vul eerst de strafpunten in');return}
 const entries=state.players.map((p,i)=>({name:p.name,points:Number($('points'+i).dataset.v),completed:$('done'+i).checked,oldPhase:p.phase}));
@@ -171,6 +198,10 @@ cardFile=new File([Uint8Array.from(bin,ch=>ch.charCodeAt(0))],'phase10-uitslag.p
 $('cardImg').src=url;$('winnerShow').classList.add('hidden');$('cardPopup').classList.remove('hidden')}
 function shareCard(){if(navigator.canShare&&navigator.canShare({files:[cardFile]})){navigator.share({files:[cardFile]}).catch(()=>{})}else{const a=document.createElement('a');a.href=$('cardImg').src;a.download=cardFile.name;a.click()}}
 $('newName').addEventListener('keydown',e=>{if(e.key==='Enter')addPlayer()});
+function applyTheme(light){document.documentElement.classList.toggle('light',light);$('themeBtn').textContent=light?'🌙':'☀️';$('themeBtn').setAttribute('aria-label',light?'Donkere modus aanzetten':'Lichte modus aanzetten');document.querySelector('meta[name=theme-color]').content=light?'#f5f3ff':'#17152b'}
+function toggleTheme(){const light=!document.documentElement.classList.contains('light');applyTheme(light);try{localStorage.setItem('phase10-theme',light?'light':'dark')}catch(e){}}
+let savedTheme;try{savedTheme=localStorage.getItem('phase10-theme')}catch(e){}
+applyTheme(savedTheme==='light');
 load();render();
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}</script>
