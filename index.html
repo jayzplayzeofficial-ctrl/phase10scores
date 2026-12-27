@@ -155,7 +155,7 @@ const open=state.players.map((p,i)=>i).filter(i=>$('points'+i).dataset.v==='');
 if(open.length===1){const w=open[0];setPoints(w,'0',true);$('done'+w).checked=true;syncDone(w);toast('🏆 '+state.players[w].name+' wint deze ronde')}}
 function saveRound(){if(state.finished)return;
 if(state.players.some((p,i)=>$('points'+i).dataset.v==='')){toast('Vul eerst de strafpunten in');return}
-const entries=state.players.map((p,i)=>({name:p.name,points:Number($('points'+i).dataset.v),completed:$('done'+i).checked,oldPhase:p.phase}));
+const entries=state.players.map((p,i)=>({name:p.name,points:Number($('points'+i).dataset.v),completed:$('done'+i).checked,auto:!!$('points'+i).dataset.auto,oldPhase:p.phase}));
 let completedThis=[];entries.forEach((e,i)=>{state.players[i].total+=e.points;if(e.completed&&state.players[i].phase<=10){state.players[i].phase++;if(state.players[i].phase===11)completedThis.push(i)}});
 state.history.push({round:state.round,dealer:state.players[state.dealer].name,entries});state.dealer=(state.dealer+1)%state.players.length;state.round++;
 if(completedThis.length){state.finished=true;let candidates=completedThis.map(i=>state.players[i]);candidates.sort((a,b)=>a.total-b.total);state.winner=candidates[0].name;state.winners=[state.winner];state.early=false}
@@ -178,7 +178,9 @@ if(!confirm('Spel nu beëindigen en de winnaar bepalen?'))return;
 state.winners=earlyWinners().map(p=>p.name);state.winner=state.winners.join(' & ');state.finished=true;state.early=true;save();render();showWinner()}
 function previousRound(){if(confirm(state.early?'Spel weer verder spelen?':'Ronde '+state.history[state.history.length-1].round+' ongedaan maken?'))undoRound()}
 function undoRound(){if(state.early){state.finished=false;state.early=false;delete state.winner;delete state.winners;save();render();return toast('Jullie spelen weer verder')}
-if(!state.history.length)return alert('Er is nog geen ronde om terug te draaien.');let h=state.history.pop();h.entries.forEach((e,i)=>{state.players[i].total-=e.points;state.players[i].phase=e.oldPhase});state.round=h.round;state.dealer=(state.dealer-1+state.players.length)%state.players.length;state.finished=false;delete state.winner;delete state.winners;save();render()}
+if(!state.history.length)return alert('Er is nog geen ronde om terug te draaien.');let h=state.history.pop();h.entries.forEach((e,i)=>{state.players[i].total-=e.points;state.players[i].phase=e.oldPhase});state.round=h.round;state.dealer=(state.dealer-1+state.players.length)%state.players.length;state.finished=false;delete state.winner;delete state.winners;save();render();restoreRound(h)}
+function restoreRound(h){const zeros=h.entries.filter(e=>e.points===0).length;
+h.entries.forEach((e,i)=>{setPoints(i,String(e.points),e.auto??(e.points===0&&zeros===1));$('done'+i).checked=e.completed;syncDone(i)})}
 function newGame(){if(!confirm('Nieuw spel starten? De huidige scoregeschiedenis wordt gewist.'))return;state.started=false;state.finished=false;state.early=false;delete state.winner;delete state.winners;state.history=[];state.players=[];state.round=1;state.dealer=0;save();render()}
 function renderHistory(){if(!state.history.length){$('historyList').innerHTML='<div class="empty">Nog geen rondes opgeslagen.</div>';return}$('historyList').innerHTML=[...state.history].reverse().map(h=>`<div class="history-item"><strong>Ronde ${h.round}</strong> · Dealer: ${esc(h.dealer)}<br>${h.entries.map(e=>`${esc(e.name)}: ${e.points} punten${e.completed?' · fase gehaald':''}`).join(' · ')}</div>`).join('')+(state.finished?`<div class="history-item"><strong>🏆 Winnaar: ${esc(state.winner)}</strong></div>`:'')}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
