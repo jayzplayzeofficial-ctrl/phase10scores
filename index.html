@@ -75,11 +75,18 @@ button.pill{border:1px solid #6d5fa8;padding:7px 11px;min-height:34px}
 .pts[data-v=""]{border:2px solid #ff3b4e;box-shadow:0 0 8px #ff3b4e66}
 .pts.auto{border:2px solid #ffd60a;color:#ffd60a;box-shadow:0 0 10px #ffd60a88}
 .light .pts[data-v=""]{border-color:#dc2626}.light .pts.auto{border-color:#eab308}
+.stand{background:#ffffff08;border:1px solid var(--line);border-radius:16px;padding:14px}
+.stand-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.stand-name{font-size:30px;font-weight:900;line-height:1.2;min-width:0;overflow-wrap:anywhere}
+.stand-score{font-size:36px;font-weight:900;text-align:right;line-height:1}.stand-score span{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+.stand-phase{margin-top:10px;border-left:6px solid;padding-left:12px;font-size:23px;font-weight:700;line-height:1.3}.stand-phase b{display:block;font-size:16px;color:var(--muted)}
+.light .stand{background:#f7f5ff}
+@media(min-width:700px){main{max-width:900px}.stand{padding:20px}.stand-name{font-size:44px}.stand-score{font-size:56px}.stand-score span{font-size:18px}.stand-phase{font-size:34px}.stand-phase b{font-size:22px}}
 </style>
 </head>
 <body><main>
 <header class="top"><div><div class="brand">KAARTSPEL · SCORE-APP</div><div class="logo">PHASE <span style="color:var(--accent)">10</span></div><div class="sub">Het scoreblad voor jullie spelavond</div></div><button type="button" class="theme" id="themeBtn" onclick="toggleTheme()">☀️</button></header>
-<div class="tab"><button id="tabGame" class="active" onclick="showTab('game')">Spel</button><button id="tabScore" class="secondary" onclick="showTab('score')">Tussenstand</button><button id="tabLive" class="secondary" onclick="showTab('live')">Live</button><button id="tabHistory" class="secondary" onclick="showTab('history')">Geschiedenis</button></div>
+<div class="tab"><button id="tabGame" class="active" onclick="showTab('game')">Spel</button><button id="tabScore" class="secondary" onclick="showTab('score')">Tussenstand</button><button id="tabHistory" class="secondary" onclick="showTab('history')">Geschiedenis</button></div>
 <section id="gameView">
 <div class="panel" id="setup">
 <h2>Nieuw spel</h2><div class="row"><input id="newName" placeholder="Naam van speler" maxlength="22"><button onclick="addPlayer()">+ Toevoegen</button></div>
@@ -94,8 +101,7 @@ button.pill{border:1px solid #6d5fa8;padding:7px 11px;min-height:34px}
 <div class="actions"><button class="secondary" onclick="newGame()">Nieuw spel</button><button class="secondary" onclick="undoRound()">Laatste ronde ongedaan maken</button></div>
 <div class="actions"><button id="finishBtn" onclick="finishGame()">🏁 Finish game</button></div>
 </div></section>
-<section id="scoreView" class="hidden"><div class="panel"><h2>Tussenstand</h2><div id="scoreboard" class="players"></div><div class="note">Tik op bijvoorbeeld 2/10 om te zien wat die fase is.</div></div></section>
-<section id="liveView" class="hidden"><div id="dashboard"></div></section>
+<section id="scoreView" class="hidden"><div class="panel"><h2>Tussenstand</h2><div id="scoreboard" class="players"></div><div class="actions" id="scoreActions"></div><div class="note">Minste strafpunten staat bovenaan.</div></div></section>
 <section id="historyView" class="hidden"><div class="panel"><h2>Rondegeschiedenis</h2><div id="historyList" class="empty">Nog geen rondes opgeslagen.</div></div></section>
 </main>
 <div id="phasePopup" class="overlay hidden" onclick="if(event.target===this)closePhase()"><div class="popup" role="dialog" aria-modal="true"><div class="small" id="popupTitle"></div><div class="what" id="popupText"></div><button onclick="closePhase()">Sluiten</button></div></div>
@@ -114,13 +120,12 @@ function addPlayer(){let n=$('newName').value.trim();if(!n)return;if(state.playe
 function removePlayer(i){state.players.splice(i,1);renderSetup()}
 function renderSetup(){$('setupPlayers').innerHTML=state.players.map((p,i)=>`<div class="player"><strong>${esc(p.name)}</strong><span class="pill">Speler ${i+1}</span><button class="ghost" onclick="removePlayer(${i})">✕</button></div>`).join('')||'<div class="empty">Voeg spelers toe om te beginnen.</div>';$('firstDealer').innerHTML=state.players.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('')}
 function startGame(){if(state.players.length<2){alert('Voeg minimaal 2 spelers toe.');return}state.players.forEach(p=>{p.phase=1;p.total=0});state.dealer=+$('firstDealer').value||0;state.round=1;state.history=[];state.started=true;state.finished=false;state.early=false;delete state.winner;delete state.winners;save();render()}
-function showTab(t){$('gameView').classList.toggle('hidden',t!=='game');$('liveView').classList.toggle('hidden',t!=='live');$('tabLive').className=t==='live'?'active':'secondary';if(t==='live')renderDashboard();$('scoreView').classList.toggle('hidden',t!=='score');$('tabScore').className=t==='score'?'active':'secondary';$('historyView').classList.toggle('hidden',t!=='history');$('tabGame').className=t==='game'?'active':'secondary';$('tabHistory').className=t==='history'?'active':'secondary';if(t==='history')renderHistory()}
-function render(){ if(!$('liveView').classList.contains('hidden'))renderDashboard();
-$('setup').classList.toggle('hidden',state.started);$('activeGame').classList.toggle('hidden',!state.started);if(!state.started){renderSetup();$('scoreboard').innerHTML='<div class="empty">Start eerst een spel.</div>';return}
+function showTab(t){$('gameView').classList.toggle('hidden',t!=='game');$('scoreView').classList.toggle('hidden',t!=='score');$('tabScore').className=t==='score'?'active':'secondary';$('historyView').classList.toggle('hidden',t!=='history');$('tabGame').className=t==='game'?'active':'secondary';$('tabHistory').className=t==='history'?'active':'secondary';if(t==='history')renderHistory()}
+function render(){ $('setup').classList.toggle('hidden',state.started);$('activeGame').classList.toggle('hidden',!state.started);if(!state.started){renderSetup();$('scoreboard').innerHTML='<div class="empty">Start eerst een spel.</div>';$('scoreActions').innerHTML='';return}
 $('finishBtn').classList.toggle('hidden',state.finished);
 $('roundTitle').textContent='Ronde '+state.round;$('dealerName').textContent=state.players[state.dealer]?.name||'—';
 $('roundInputs').innerHTML=state.players.map((p,i)=>`<div class="roundrow"><button type="button" class="neon" id="neon${i}" onclick="toggleDone(${i})" aria-pressed="false" aria-label="Fase gehaald voor ${esc(p.name)}" style="--n:${neon[Math.min(p.phase,11)-1]}${p.phase===10?';font-size:40px':''}">${p.phase>10?'✓':p.phase}</button><div class="who"><strong class="${i===state.dealer?'isdealer':''}">${esc(p.name)}</strong><label class="checkline"><input type="checkbox" id="done${i}" onchange="syncDone(${i})"> Fase gehaald</label></div><div class="tot">${p.total}<span>totaal</span></div><button type="button" class="pts" id="points${i}" data-v="" onclick="openPoints(${i})" aria-label="Strafpunten ${esc(p.name)}">Kies</button></div>`).join('');
-$('scoreboard').innerHTML=state.players.map(p=>`<div class="player"><div class="grow"><strong>${esc(p.name)}</strong><div class="small">${p.phase>10?'Alle fases gehaald':'Fase '+p.phase+' van 10'}</div></div><button class="pill" onclick="showPhase(${p.phase})">${p.phase>10?'Klaar':p.phase+'/10'}</button><div class="score">${p.total}</div></div>`).join('');
+renderScore();
 $('phaseList').innerHTML=phases.map((p,i)=>`<div class="phase"><strong style="color:${neon[i]}">Fase ${i+1}</strong><br>${p}</div>`).join('');
 if(state.finished){$('roundInputs').innerHTML='<div class="empty">Het spel is afgelopen. Bekijk de winnaar in het tabblad Tussenstand.</div>'}
 }
@@ -163,23 +168,16 @@ if(!confirm('Spel nu beëindigen en de winnaar bepalen?'))return;
 state.winners=earlyWinners().map(p=>p.name);state.winner=state.winners.join(' & ');state.finished=true;state.early=true;save();render();showWinner()}
 function undoRound(){if(state.early){state.finished=false;state.early=false;delete state.winner;delete state.winners;save();render();return toast('Jullie spelen weer verder')}
 if(!state.history.length)return alert('Er is nog geen ronde om terug te draaien.');let h=state.history.pop();h.entries.forEach((e,i)=>{state.players[i].total-=e.points;state.players[i].phase=e.oldPhase});state.round=h.round;state.dealer=(state.dealer-1+state.players.length)%state.players.length;state.finished=false;delete state.winner;delete state.winners;save();render()}
-function newGame(){if(!confirm('Nieuw spel starten? De huidige scoregeschiedenis wordt gewist.'))return;lastPos={};state.started=false;state.finished=false;state.early=false;delete state.winner;delete state.winners;state.history=[];state.players=[];state.round=1;state.dealer=0;save();render()}
+function newGame(){if(!confirm('Nieuw spel starten? De huidige scoregeschiedenis wordt gewist.'))return;state.started=false;state.finished=false;state.early=false;delete state.winner;delete state.winners;state.history=[];state.players=[];state.round=1;state.dealer=0;save();render()}
 function renderHistory(){if(!state.history.length){$('historyList').innerHTML='<div class="empty">Nog geen rondes opgeslagen.</div>';return}$('historyList').innerHTML=[...state.history].reverse().map(h=>`<div class="history-item"><strong>Ronde ${h.round}</strong> · Dealer: ${esc(h.dealer)}<br>${h.entries.map(e=>`${esc(e.name)}: ${e.points} punten${e.completed?' · fase gehaald':''}`).join(' · ')}</div>`).join('')+(state.finished?`<div class="history-item"><strong>🏆 Winnaar: ${esc(state.winner)}</strong></div>`:'')}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const colors=['#6ee7d8','#a78bfa','#fb7185','#fbbf24','#60a5fa','#a3e635','#f472b6','#fb923c'];
-let lastPos={};
 function ranking(){return[...state.players].sort((a,b)=>(state.finished?isWin(b)-isWin(a):0)||b.phase-a.phase||a.total-b.total)}
 const same=(a,b)=>a.phase===b.phase&&a.total===b.total;
-function renderDashboard(){
-if(!state.started){$('dashboard').innerHTML='<div class="panel empty">Start eerst een spel.</div>';return}
-const r=ranking(),first=r[0],last=r[r.length-1],played=state.history.length>0&&!same(first,last);
-const leaders=played?r.filter(p=>state.finished?isWin(p):same(p,first)):[],slow=played?r.filter(p=>same(p,last)&&!isWin(p)):[];
-const names=l=>l.length?l.map(p=>esc(p.name)).join(' & '):'Nog niemand';
-$('dashboard').innerHTML=`<div class="panel"><div class="kt"><div><span>👑</span><div class="small">Koploper</div><strong>${names(leaders)}</strong></div><div><span>🐢</span><div class="small">Hekkensluiter</div><strong>${names(slow)}</strong></div></div></div>
-<div class="panel"><h2>🏁 Racebaan</h2>${state.players.map((p,i)=>`<div class="lane"><div class="lane-name"><span>${esc(p.name)} ${leaders.includes(p)?'👑':''}${slow.includes(p)?'🐢':''}</span><span class="small">${p.phase>10?'Gefinisht':'Fase '+p.phase} · ${p.total} pt</span></div><div class="track"><div class="rail"><div class="car" data-i="${i}" style="left:${lastPos[p.name]??0}%;background:${colors[i%colors.length]}">${esc(Array.from(p.name)[0].toUpperCase())}</div></div><span class="flag">🏁</span></div></div>`).join('')}</div>
-<div class="actions">${state.finished?'<button onclick="showWinner()">🏆 Winnaarsshow</button>':''}${state.history.length?'<button class="secondary" onclick="showCard()">📸 Uitslagkaart</button>':''}</div>`;
-void $('dashboard').offsetWidth;
-document.querySelectorAll('.car').forEach(c=>{const p=state.players[c.dataset.i],x=Math.min(p.phase-1,10)*10;c.style.left=x+'%';lastPos[p.name]=x})}
+function renderScore(){
+const list=[...state.players].sort((a,b)=>a.total-b.total||b.phase-a.phase),low=list[0].total,high=list[list.length-1].total,mark=state.history.length&&low!==high;
+$('scoreboard').innerHTML=list.map(p=>`<div class="stand"><div class="stand-top"><strong class="stand-name">${esc(p.name)}${mark&&p.total===low?' 👑':''}${mark&&p.total===high?' 🐢':''}${isWin(p)?' 🏆':''}</strong><div class="stand-score">${p.total}<span>punten</span></div></div><div class="stand-phase" style="border-color:${neon[Math.min(p.phase,11)-1]}"><b>${p.phase>10?'Klaar':'Fase '+p.phase+' van 10'}</b>${esc(phases[p.phase-1]||'Alle fases gehaald!')}</div></div>`).join('');
+$('scoreActions').innerHTML=(state.finished?'<button onclick="showWinner()">🏆 Winnaarsshow</button>':'')+(state.history.length?'<button class="secondary" onclick="showCard()">📸 Uitslagkaart</button>':'')}
 function awards(){
 const n=state.players.length,most=Array(n).fill(0),streak=Array(n).fill(0),best=Array(n).fill(0);
 state.history.forEach(h=>h.entries.forEach((e,i)=>{most[i]=Math.max(most[i],e.points);streak[i]=e.completed?streak[i]+1:0;best[i]=Math.max(best[i],streak[i])}));
