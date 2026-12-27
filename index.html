@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17152b">
+<title>Phase 10 · Score-app</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:dark;--bg:#11101d;--panel:#1c1a2d;--panel2:#25223a;--line:#393550;--txt:#f7f5ff;--muted:#aaa6c2;--accent:#a78bfa;--accent2:#6ee7d8;--danger:#fb7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% -10%,#38305c 0,transparent 48%),var(--bg);color:var(--txt);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:760px;margin:auto;padding:22px 16px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:13px;letter-spacing:.16em;color:var(--muted);font-weight:800}.logo{font-size:32px;font-weight:900;letter-spacing:-.05em;margin:4px 0}.sub{color:var(--muted);font-size:14px}.panel{background:linear-gradient(145deg,#211f35,#191727);border:1px solid var(--line);border-radius:20px;padding:17px;margin-top:16px;box-shadow:0 12px 30px #0002}.panel h2{font-size:18px;margin:0 0 12px}.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.grow{flex:1;min-width:0}button,input{font:inherit}input{width:100%;background:#11101d;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:12px;min-width:0}input[type=number]{text-align:center;font-weight:800;font-size:18px}button{border:0;border-radius:12px;padding:11px 15px;font-weight:750;background:var(--accent);color:#171326;cursor:pointer}button.secondary{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}button.ghost{background:transparent;color:var(--muted);padding:8px}button.danger{background:#4a2030;color:#ffdce3}.players{display:grid;gap:9px}.player{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:9px;align-items:center;background:#ffffff08;border:1px solid #ffffff0d;border-radius:14px;padding:11px}.pill{background:#322d4c;color:#d9ccff;border-radius:99px;padding:5px 10px;font-size:12px;font-weight:800;white-space:nowrap}.score{font-weight:900;font-size:18px;min-width:45px;text-align:right}.small{font-size:12px;color:var(--muted)}.dealer{color:var(--accent2)}.phase-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.phase{padding:10px;background:#ffffff08;border:1px solid #ffffff0d;border-radius:12px;font-size:13px}.phase strong{color:var(--accent2)}.roundrow{display:grid;grid-template-columns:minmax(0,1fr) 105px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.roundrow:last-child{border:0}.checkline{display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--muted);font-size:14px}.checkline input{width:18px;height:18px;accent-color:var(--accent)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.actions button{flex:1}.hidden{display:none!important}.history-item{padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}.winner{border-color:#8b77d8;background:linear-gradient(135deg,#342b58,#201d35)}.empty{color:var(--muted);font-size:14px;text-align:center;padding:14px}.note{color:var(--muted);font-size:12px;margin-top:9px}.tab{display:flex;gap:7px;margin-top:18px}.tab button{flex:1}.tab button.active{background:var(--accent2);color:#10201e}
+@media(max-width:430px){main{padding:17px 12px 36px}.panel{padding:14px}.phase-grid{grid-template-columns:1fr}.logo{font-size:29px}}
+</style>
+</head>
+<body><main>
+<header class="top"><div><div class="brand">KAARTSPEL · SCORE-APP</div><div class="logo">PHASE <span style="color:var(--accent)">10</span></div><div class="sub">Het scoreblad voor jullie spelavond</div></div><div style="font-size:34px">🃏</div></header>
+<div class="tab"><button id="tabGame" class="active" onclick="showTab('game')">Spel</button><button id="tabHistory" class="secondary" onclick="showTab('history')">Geschiedenis</button></div>
+<section id="gameView">
+<div class="panel" id="setup">
+<h2>Nieuw spel</h2><div class="row"><input id="newName" placeholder="Naam van speler" maxlength="22"><button onclick="addPlayer()">+ Toevoegen</button></div>
+<div id="setupPlayers" class="players" style="margin-top:12px"></div>
+<div class="row between" style="margin-top:14px"><span class="small">Wie deelt de eerste ronde?</span><select id="firstDealer" style="background:#11101d;color:white;border:1px solid var(--line);border-radius:10px;padding:10px"></select></div>
+<div class="actions"><button onclick="startGame()">Start spel</button></div><div class="note">Voeg minimaal 2 spelers toe. Namen kun je later opnieuw instellen via een nieuw spel.</div>
+</div>
+<div id="activeGame" class="hidden">
+<div class="panel"><div class="row between"><div><div class="small">HUIDIGE RONDE</div><div class="logo" id="roundTitle">Ronde 1</div></div><div style="text-align:right"><div class="small">DEALER</div><strong class="dealer" id="dealerName">—</strong></div></div><div class="note">Vul per speler de strafpunten van deze ronde in. Zet het vinkje aan als die speler zijn/haar fase heeft gehaald.</div></div>
+<div class="panel"><h2>Strafpunten deze ronde</h2><div id="roundInputs"></div><div class="actions"><button onclick="saveRound()">Ronde opslaan →</button></div><div class="note">Je kunt elk getal invullen, ook 0. De totaalscore wordt automatisch bijgewerkt.</div></div>
+<div class="panel"><h2>Tussenstand</h2><div id="scoreboard" class="players"></div></div>
+<div class="panel"><h2>Fases</h2><div id="phaseList" class="phase-grid"></div></div>
+<div class="actions"><button class="secondary" onclick="newGame()">Nieuw spel</button><button class="secondary" onclick="undoRound()">Laatste ronde ongedaan maken</button></div>
+</div></section>
+<section id="historyView" class="hidden"><div class="panel"><h2>Rondegeschiedenis</h2><div id="historyList" class="empty">Nog geen rondes opgeslagen.</div></div></section>
+</main>
+<script>
+const phases=["2 sets van 3","1 set van 3 + reeks van 4","1 set van 4 + reeks van 4","Reeks van 7","Reeks van 8","Reeks van 9","2 sets van 4","7 kaarten van dezelfde kleur","Set van 5 + set van 2","Set van 5 + set van 3"];
+let state={players:[],dealer:0,round:1,history:[],started:false,finished:false};
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem('phase10-score-v1',JSON.stringify(state))}
+function load(){try{const x=JSON.parse(localStorage.getItem('phase10-score-v1'));if(x&&Array.isArray(x.players)){state=x}}catch(e){}}
+function addPlayer(){let n=$('newName').value.trim();if(!n)return;if(state.players.some(p=>p.name.toLowerCase()===n.toLowerCase())){alert('Deze naam bestaat al.');return}state.players.push({name:n,phase:1,total:0});$('newName').value='';renderSetup()}
+function removePlayer(i){state.players.splice(i,1);renderSetup()}
+function renderSetup(){$('setupPlayers').innerHTML=state.players.map((p,i)=>`<div class="player"><strong>${esc(p.name)}</strong><span class="pill">Speler ${i+1}</span><button class="ghost" onclick="removePlayer(${i})">✕</button></div>`).join('')||'<div class="empty">Voeg spelers toe om te beginnen.</div>';$('firstDealer').innerHTML=state.players.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('')}
+function startGame(){if(state.players.length<2){alert('Voeg minimaal 2 spelers toe.');return}state.players.forEach(p=>{p.phase=1;p.total=0});state.dealer=+$('firstDealer').value||0;state.round=1;state.history=[];state.started=true;state.finished=false;save();render()}
+function showTab(t){$('gameView').classList.toggle('hidden',t!=='game');$('historyView').classList.toggle('hidden',t!=='history');$('tabGame').className=t==='game'?'active':'secondary';$('tabHistory').className=t==='history'?'active':'secondary';if(t==='history')renderHistory()}
+function render(){ $('setup').classList.toggle('hidden',state.started);$('activeGame').classList.toggle('hidden',!state.started);if(!state.started){renderSetup();return}
+$('roundTitle').textContent='Ronde '+state.round;$('dealerName').textContent=state.players[state.dealer]?.name||'—';
+$('roundInputs').innerHTML=state.players.map((p,i)=>`<div class="roundrow"><div><strong>${esc(p.name)}</strong><div class="small">Fase ${p.phase} · ${esc(phases[p.phase-1]||'Klaar!')}</div><label class="checkline"><input type="checkbox" id="done${i}"> Fase gehaald</label></div><input id="points${i}" type="number" min="0" step="1" value="0" inputmode="numeric" aria-label="Strafpunten ${esc(p.name)}"></div>`).join('');
+$('scoreboard').innerHTML=state.players.map(p=>`<div class="player"><div class="grow"><strong>${esc(p.name)}</strong><div class="small">${p.phase>10?'Alle fases gehaald':'Fase '+p.phase+' van 10'}</div></div><span class="pill">${p.phase>10?'Klaar':Math.min(p.phase,10)+'/10'}</span><div class="score">${p.total}</div></div>`).join('');
+$('phaseList').innerHTML=phases.map((p,i)=>`<div class="phase"><strong>Fase ${i+1}</strong><br>${p}</div>`).join('');
+if(state.finished){$('roundInputs').innerHTML='<div class="empty">Het spel is afgelopen. Bekijk de winnaar in de tussenstand.</div>'}
+}
+function saveRound(){if(state.finished)return;let entries=[];state.players.forEach((p,i)=>{let v=Number($('points'+i).value);if(!Number.isFinite(v)||v<0||!Number.isInteger(v)){alert('Vul bij iedere speler een geheel getal van 0 of hoger in.');throw new Error('invalid score')}entries.push({name:p.name,points:v,completed:$('done'+i).checked,oldPhase:p.phase})});
+let completedThis=[];entries.forEach((e,i)=>{state.players[i].total+=e.points;if(e.completed&&state.players[i].phase<=10){state.players[i].phase++;if(state.players[i].phase===11)completedThis.push(i)}});
+state.history.push({round:state.round,dealer:state.players[state.dealer].name,entries});state.dealer=(state.dealer+1)%state.players.length;state.round++;
+if(completedThis.length){state.finished=true;let candidates=completedThis.map(i=>state.players[i]);candidates.sort((a,b)=>a.total-b.total);state.winner=candidates[0].name}
+save();render();if(state.finished)alert('Spel afgelopen! Winnaar: '+state.winner)}
+function undoRound(){if(!state.history.length)return alert('Er is nog geen ronde om terug te draaien.');let h=state.history.pop();h.entries.forEach((e,i)=>{state.players[i].total-=e.points;state.players[i].phase=e.oldPhase});state.round=h.round;state.dealer=(state.dealer-1+state.players.length)%state.players.length;state.finished=false;delete state.winner;save();render()}
+function newGame(){if(!confirm('Nieuw spel starten? De huidige scoregeschiedenis wordt gewist.'))return;state.started=false;state.finished=false;state.history=[];state.players=[];state.round=1;state.dealer=0;save();render()}
+function renderHistory(){if(!state.history.length){$('historyList').innerHTML='<div class="empty">Nog geen rondes opgeslagen.</div>';return}$('historyList').innerHTML=[...state.history].reverse().map(h=>`<div class="history-item"><strong>Ronde ${h.round}</strong> · Dealer: ${esc(h.dealer)}<br>${h.entries.map(e=>`${esc(e.name)}: ${e.points} punten${e.completed?' · fase gehaald':''}`).join(' · ')}</div>`).join('')+(state.finished?`<div class="history-item"><strong>🏆 Winnaar: ${esc(state.winner)}</strong></div>`:'')}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('newName').addEventListener('keydown',e=>{if(e.key==='Enter')addPlayer()});
+load();render();
+</script></body></html>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}</script>
