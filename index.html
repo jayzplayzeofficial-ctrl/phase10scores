@@ -98,7 +98,7 @@ button.pill{border:1px solid #6d5fa8;padding:7px 11px;min-height:34px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:7px}.chip{display:flex}.chip button:first-child{border-radius:12px 0 0 12px}.chip button:last-child{border-radius:0 12px 12px 0;border-left:0;color:var(--muted)}
 .player.setup-row{grid-template-columns:minmax(0,1fr) auto auto auto}
 .handle{touch-action:none;cursor:grab;font-size:24px;padding:6px 8px;color:var(--muted);-webkit-user-select:none;user-select:none}
-.player.dragging{border-color:var(--accent2);box-shadow:0 0 12px var(--accent2);background:var(--panel2)}
+.player.dragging{position:relative;z-index:2;border-color:var(--accent2);box-shadow:0 0 12px var(--accent2);background:var(--panel2)}
 </style>
 </head>
 <body><main>
@@ -150,13 +150,17 @@ $('setupPlayers').innerHTML=state.players.map((p,i)=>`<div class="player setup-r
 sel.innerHTML=state.players.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('');
 const k=state.players.findIndex(p=>esc(p.name)===esc(dealer??''));if(k>=0)sel.value=k}
 function startDrag(e,handle){e.preventDefault();const row=handle.closest('.setup-row'),list=$('setupPlayers');row.classList.add('dragging');
+// positie zonder de lopende animatie
+const middle=el=>list.getBoundingClientRect().top+el.offsetTop-list.offsetTop+el.offsetHeight/2;
+const slide=change=>{const rows=[...list.children],old=rows.map(r=>r.getBoundingClientRect().top);change();
+rows.forEach((r,i)=>{r.getAnimations().forEach(a=>a.cancel());const d=old[i]-r.getBoundingClientRect().top;if(d)r.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:250,easing:'cubic-bezier(.2,.8,.3,1.2)'})})};
 const move=ev=>{ev.preventDefault();
-let prev=row.previousElementSibling,next=row.nextElementSibling;
-while(prev&&ev.clientY<prev.getBoundingClientRect().top+prev.offsetHeight/2){list.insertBefore(prev,row.nextElementSibling);prev=row.previousElementSibling}
-next=row.nextElementSibling;
-while(next&&ev.clientY>next.getBoundingClientRect().top+next.offsetHeight/2){list.insertBefore(next,row);next=row.nextElementSibling}};
+let prev,next;
+while((prev=row.previousElementSibling)&&ev.clientY<middle(prev))slide(()=>list.insertBefore(prev,row.nextElementSibling));
+while((next=row.nextElementSibling)&&ev.clientY>middle(next))slide(()=>list.insertBefore(next,row))};
 const end=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);
-state.players=[...list.querySelectorAll('.setup-row')].map(r=>state.players[r.dataset.i]);save();renderSetup()};
+state.players=[...list.querySelectorAll('.setup-row')].map(r=>state.players[r.dataset.i]);save();
+Promise.allSettled(list.getAnimations({subtree:true}).map(a=>a.finished)).then(renderSetup)};
 addEventListener('pointermove',move,{passive:false});addEventListener('pointerup',end);addEventListener('pointercancel',end)}
 function startGame(){if(state.players.length<2){alert('Voeg minimaal 2 spelers toe.');return}state.players.forEach(p=>{p.phase=1;p.total=0});state.dealer=+$('firstDealer').value||0;state.round=1;state.history=[];state.started=true;state.finished=false;state.early=false;delete state.winner;delete state.winners;save();render()}
 function showTab(t){$('gameView').classList.toggle('hidden',t!=='game');$('scoreView').classList.toggle('hidden',t!=='score');$('tabScore').className=t==='score'?'active':'secondary';$('historyView').classList.toggle('hidden',t!=='history');$('tabGame').className=t==='game'?'active':'secondary';$('tabHistory').className=t==='history'?'active':'secondary';if(t==='history')renderHistory();if(t==='score'){scrollTo({top:0,behavior:'instant'});fitScore()}}
