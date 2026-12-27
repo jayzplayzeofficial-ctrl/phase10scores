@@ -12,6 +12,11 @@
 main{max-width:760px;margin:auto;padding:22px 16px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:13px;letter-spacing:.16em;color:var(--muted);font-weight:800}.logo{font-size:32px;font-weight:900;letter-spacing:-.05em;margin:4px 0}.sub{color:var(--muted);font-size:14px}.panel{background:linear-gradient(145deg,#211f35,#191727);border:1px solid var(--line);border-radius:20px;padding:17px;margin-top:16px;box-shadow:0 12px 30px #0002}.panel h2{font-size:18px;margin:0 0 12px}.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.grow{flex:1;min-width:0}button,input{font:inherit}input{width:100%;background:#11101d;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:12px;min-width:0}input[type=number]{text-align:center;font-weight:800;font-size:18px}button{border:0;border-radius:12px;padding:11px 15px;font-weight:750;background:var(--accent);color:#171326;cursor:pointer}button.secondary{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}button.ghost{background:transparent;color:var(--muted);padding:8px}button.danger{background:#4a2030;color:#ffdce3}.players{display:grid;gap:9px}.player{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:9px;align-items:center;background:#ffffff08;border:1px solid #ffffff0d;border-radius:14px;padding:11px}.pill{background:#322d4c;color:#d9ccff;border-radius:99px;padding:5px 10px;font-size:12px;font-weight:800;white-space:nowrap}.score{font-weight:900;font-size:18px;min-width:45px;text-align:right}.small{font-size:12px;color:var(--muted)}.dealer{color:var(--accent2)}.phase-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.phase{padding:10px;background:#ffffff08;border:1px solid #ffffff0d;border-radius:12px;font-size:13px}.phase strong{color:var(--accent2)}.roundrow{display:grid;grid-template-columns:minmax(0,1fr) 105px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.roundrow:last-child{border:0}.checkline{display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--muted);font-size:14px}.checkline input{width:18px;height:18px;accent-color:var(--accent)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.actions button{flex:1}.hidden{display:none!important}.history-item{padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}.winner{border-color:#8b77d8;background:linear-gradient(135deg,#342b58,#201d35)}.empty{color:var(--muted);font-size:14px;text-align:center;padding:14px}.note{color:var(--muted);font-size:12px;margin-top:9px}.tab{display:flex;gap:7px;margin-top:18px}.tab button{flex:1}.tab button.active{background:var(--accent2);color:#10201e}
 .tab button{padding:11px 2px;font-size:13px;min-width:0}
 .tab button#tabScore,.tab button#tabHistory{flex:1.35}
+.pts{padding:12px 4px;min-height:52px;background:#11101d;color:var(--txt);border:1px solid var(--line);font-size:20px;font-weight:850;width:100%}
+.pts.auto{border-color:var(--accent2);color:var(--accent2);font-size:14px}
+.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:12px 0;max-height:55vh;overflow-y:auto}
+.grid5 button{padding:13px 0;background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
+.grid5 button.sel{background:var(--accent2);color:#10201e}
 .lane{margin-bottom:14px}.lane-name{display:flex;justify-content:space-between;font-weight:800;margin-bottom:5px}
 .track{position:relative;height:42px;border-radius:12px;background:repeating-linear-gradient(90deg,#ffffff12 0 2px,transparent 2px 10%),#11101d;border:1px solid var(--line);padding:0 19px}
 .rail{position:relative;height:100%}
@@ -54,7 +59,7 @@ button.pill{border:1px solid #6d5fa8;padding:7px 11px;min-height:34px}
 </div>
 <div id="activeGame" class="hidden">
 <div class="panel"><div class="row between"><div><div class="small">HUIDIGE RONDE</div><div class="logo" id="roundTitle">Ronde 1</div></div><div style="text-align:right"><div class="small">DEALER</div><strong class="dealer" id="dealerName">—</strong></div></div><div class="note">Vul per speler de strafpunten van deze ronde in. Zet het vinkje aan als die speler zijn/haar fase heeft gehaald.</div></div>
-<div class="panel"><h2>Strafpunten deze ronde</h2><div id="roundInputs"></div><div class="actions"><button onclick="saveRound()">Ronde opslaan →</button></div><div class="note">Je kunt elk getal invullen, ook 0. De totaalscore wordt automatisch bijgewerkt.</div></div>
+<div class="panel"><h2>Strafpunten deze ronde</h2><div id="roundInputs"></div><div class="actions"><button onclick="saveRound()">Ronde opslaan →</button></div><div class="note">Tik op Kies en selecteer de punten. De laatste speler zonder punten wint de ronde en krijgt 0.</div></div>
 <div class="panel"><h2>Fases</h2><div id="phaseList" class="phase-grid"></div></div>
 <div class="actions"><button class="secondary" onclick="newGame()">Nieuw spel</button><button class="secondary" onclick="undoRound()">Laatste ronde ongedaan maken</button></div>
 </div></section>
@@ -65,6 +70,7 @@ button.pill{border:1px solid #6d5fa8;padding:7px 11px;min-height:34px}
 <div id="phasePopup" class="overlay hidden" onclick="if(event.target===this)closePhase()"><div class="popup" role="dialog" aria-modal="true"><div class="small" id="popupTitle"></div><div class="what" id="popupText"></div><button onclick="closePhase()">Sluiten</button></div></div>
 <div id="winnerShow" class="overlay show hidden"><div class="popup" role="dialog" aria-modal="true"><div id="winnerBody"></div><div class="stack"><button onclick="showCard()">📸 Uitslagkaart delen</button><button class="secondary" onclick="$('winnerShow').classList.add('hidden')">Sluiten</button></div></div></div>
 <div id="cardPopup" class="overlay show hidden"><div class="popup" role="dialog" aria-modal="true"><img id="cardImg" alt="Uitslagkaart"><div class="stack"><button onclick="shareCard()">Delen</button><button class="secondary" onclick="$('cardPopup').classList.add('hidden')">Sluiten</button></div><div class="note">Of houd de afbeelding ingedrukt om hem te bewaren.</div></div></div>
+<div id="pointsPopup" class="overlay show hidden" onclick="if(event.target===this)closePoints()"><div class="popup" role="dialog" aria-modal="true"><div class="small">STRAFPUNTEN</div><div class="what" id="pointsName" style="margin:4px 0"></div><div class="grid5" id="pointsGrid"></div><div class="actions"><button class="secondary" onclick="pickPoints('')">Wissen</button><button class="secondary" onclick="closePoints()">Sluiten</button></div></div></div>
 <div id="toast" class="toast" role="status"></div>
 <script>
 const phases=["2 sets van 3","1 set van 3 + reeks van 4","1 set van 4 + reeks van 4","Reeks van 7","Reeks van 8","Reeks van 9","2 sets van 4","7 kaarten van dezelfde kleur","Set van 5 + set van 2","Set van 5 + set van 3"];
@@ -80,12 +86,25 @@ function showTab(t){$('gameView').classList.toggle('hidden',t!=='game');$('liveV
 function render(){ if(!$('liveView').classList.contains('hidden'))renderDashboard();
 $('setup').classList.toggle('hidden',state.started);$('activeGame').classList.toggle('hidden',!state.started);if(!state.started){renderSetup();$('scoreboard').innerHTML='<div class="empty">Start eerst een spel.</div>';return}
 $('roundTitle').textContent='Ronde '+state.round;$('dealerName').textContent=state.players[state.dealer]?.name||'—';
-$('roundInputs').innerHTML=state.players.map((p,i)=>`<div class="roundrow"><div class="neon" aria-hidden="true">${p.phase>10?'✓':p.phase}</div><div><strong>${esc(p.name)}</strong><div class="small">Fase ${p.phase} · ${esc(phases[p.phase-1]||'Klaar!')}</div><label class="checkline"><input type="checkbox" id="done${i}"> Fase gehaald</label></div><input id="points${i}" type="number" min="0" step="1" value="0" inputmode="numeric" aria-label="Strafpunten ${esc(p.name)}"></div>`).join('');
+$('roundInputs').innerHTML=state.players.map((p,i)=>`<div class="roundrow"><div class="neon" aria-hidden="true">${p.phase>10?'✓':p.phase}</div><div><strong>${esc(p.name)}</strong><div class="small">Fase ${p.phase} · ${esc(phases[p.phase-1]||'Klaar!')}</div><label class="checkline"><input type="checkbox" id="done${i}"> Fase gehaald</label></div><button type="button" class="pts" id="points${i}" data-v="" onclick="openPoints(${i})" aria-label="Strafpunten ${esc(p.name)}">Kies</button></div>`).join('');
 $('scoreboard').innerHTML=state.players.map(p=>`<div class="player"><div class="grow"><strong>${esc(p.name)}</strong><div class="small">${p.phase>10?'Alle fases gehaald':'Fase '+p.phase+' van 10'}</div></div><button class="pill" onclick="showPhase(${p.phase})">${p.phase>10?'Klaar':p.phase+'/10'}</button><div class="score">${p.total}</div></div>`).join('');
 $('phaseList').innerHTML=phases.map((p,i)=>`<div class="phase"><strong>Fase ${i+1}</strong><br>${p}</div>`).join('');
 if(state.finished){$('roundInputs').innerHTML='<div class="empty">Het spel is afgelopen. Bekijk de winnaar in het tabblad Tussenstand.</div>'}
 }
-function saveRound(){if(state.finished)return;let entries=[];state.players.forEach((p,i)=>{let v=Number($('points'+i).value);if(!Number.isFinite(v)||v<0||!Number.isInteger(v)){alert('Vul bij iedere speler een geheel getal van 0 of hoger in.');throw new Error('invalid score')}entries.push({name:p.name,points:v,completed:$('done'+i).checked,oldPhase:p.phase})});
+let picking=0;
+function openPoints(i){picking=i;const cur=$('points'+i).dataset.v;$('pointsName').textContent=state.players[i].name;
+$('pointsGrid').innerHTML=Array.from({length:50},(_,k)=>(k+1)*5).map(v=>`<button class="${cur===String(v)?'sel':''}" onclick="pickPoints(${v})">${v}</button>`).join('');
+$('pointsPopup').classList.remove('hidden');const sel=$('pointsGrid').querySelector('.sel');$('pointsGrid').scrollTop=sel?sel.offsetTop-$('pointsGrid').offsetTop-60:0}
+function closePoints(){$('pointsPopup').classList.add('hidden')}
+function setPoints(i,v,auto){const b=$('points'+i);b.dataset.v=v;b.dataset.auto=auto?'1':'';b.classList.toggle('auto',!!auto);b.innerHTML=auto?'🏆 0<br>winnaar':v===''?'Kies':v}
+function pickPoints(v){
+state.players.forEach((p,i)=>{if($('points'+i).dataset.auto){setPoints(i,'');$('done'+i).checked=false}});
+setPoints(picking,String(v));closePoints();
+const open=state.players.map((p,i)=>i).filter(i=>$('points'+i).dataset.v==='');
+if(open.length===1){const w=open[0];setPoints(w,'0',true);$('done'+w).checked=true;toast('🏆 '+state.players[w].name+' wint deze ronde')}}
+function saveRound(){if(state.finished)return;
+if(state.players.some((p,i)=>$('points'+i).dataset.v==='')){toast('Vul eerst de strafpunten in');return}
+const entries=state.players.map((p,i)=>({name:p.name,points:Number($('points'+i).dataset.v),completed:$('done'+i).checked,oldPhase:p.phase}));
 let completedThis=[];entries.forEach((e,i)=>{state.players[i].total+=e.points;if(e.completed&&state.players[i].phase<=10){state.players[i].phase++;if(state.players[i].phase===11)completedThis.push(i)}});
 state.history.push({round:state.round,dealer:state.players[state.dealer].name,entries});state.dealer=(state.dealer+1)%state.players.length;state.round++;
 if(completedThis.length){state.finished=true;let candidates=completedThis.map(i=>state.players[i]);candidates.sort((a,b)=>a.total-b.total);state.winner=candidates[0].name}
