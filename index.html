@@ -108,6 +108,7 @@ button:active{transform:scale(.94)}
 .overlay.hidden .popup{transform:scale(.86) translateY(16px)}
 body,.panel{transition:background-color .3s,color .3s,border-color .3s}
 @media(prefers-reduced-motion:reduce){button,.overlay,.overlay .popup{transition:none}}
+.boef{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.3em}.boef svg{display:block;width:100%;height:100%;filter:drop-shadow(0 0 2px #fff)}
 </style>
 </head>
 <body><main>
@@ -175,7 +176,7 @@ const target=to>from?tops[to]+rows[to].offsetHeight-h-tops[from]:tops[to]-tops[f
 row.style.transition='transform .28s cubic-bezier(.2,.8,.3,1.4)';row.style.transform=`translateY(${target}px)`;
 setTimeout(()=>{state.players.splice(to,0,...state.players.splice(from,1));save();renderSetup();if(to!==from)$('firstDealer').value=0;dragging=false},290)};
 addEventListener('pointermove',move,{passive:false});addEventListener('pointerup',end);addEventListener('pointercancel',end)}
-function startGame(){if(dragging)return;if(state.players.length<2){alert('Voeg minimaal 2 spelers toe.');return}state.players.forEach(p=>{p.phase=1;p.total=0});state.dealer=+$('firstDealer').value||0;state.round=1;state.history=[];state.started=true;state.finished=false;state.early=false;delete state.winner;delete state.winners;save();render();appear($('activeGame'),0,24)}
+function startGame(){boef=null;if(dragging)return;if(state.players.length<2){alert('Voeg minimaal 2 spelers toe.');return}state.players.forEach(p=>{p.phase=1;p.total=0});state.dealer=+$('firstDealer').value||0;state.round=1;state.history=[];state.started=true;state.finished=false;state.early=false;delete state.winner;delete state.winners;save();render();appear($('activeGame'),0,24)}
 const tabs=['game','score','history'];let tab='game';
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function appear(el,x=0,y=0,delay=0){if(!calm())el.animate([{opacity:0,transform:`translate(${x}px,${y}px)`},{opacity:1,transform:'none'}],{duration:300,delay,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'})}
@@ -239,9 +240,11 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 const colors=['#6ee7d8','#a78bfa','#fb7185','#fbbf24','#60a5fa','#a3e635','#f472b6','#fb923c'];
 function ranking(){return[...state.players].sort((a,b)=>(state.finished?isWin(b)-isWin(a):0)||b.phase-a.phase||a.total-b.total)}
 const same=(a,b)=>a.phase===b.phase&&a.total===b.total;
+const boefSvg='<svg viewBox="0 0 64 64" aria-label="boef" role="img"><defs><clipPath id="bs"><path d="M8 63c0-14 10-21 24-21s24 7 24 21z"/></clipPath><clipPath id="bc"><path d="M15 19C15 7 22 2 32 2s17 5 17 17z"/></clipPath></defs><g clip-path="url(#bs)"><rect y="40" width="64" height="24" fill="#fff"/><path d="M0 46h64M0 55h64M0 64h64" stroke="#111" stroke-width="4.5"/></g><path d="M8 63c0-14 10-21 24-21s24 7 24 21z" fill="none" stroke="#111" stroke-width="2"/><circle cx="32" cy="30" r="16" fill="#f2c29b" stroke="#111" stroke-width="2"/><g clip-path="url(#bc)"><rect width="64" height="20" fill="#fff"/><path d="M0 6h64M0 15h64" stroke="#111" stroke-width="4.5"/></g><path d="M15 19C15 7 22 2 32 2s17 5 17 17z" fill="none" stroke="#111" stroke-width="2"/><path d="M16 24q16-5 32 0v7q-9 4-16-2-7 6-16 2z" fill="#111"/><circle cx="25" cy="27" r="2.6" fill="#fff"/><circle cx="39" cy="27" r="2.6" fill="#fff"/><path d="M26 39q7 3 13-2" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"/></svg>';
+let boef=null;
 function renderScore(){
 const list=[...state.players].sort((a,b)=>a.total-b.total||b.phase-a.phase),low=list[0].total,high=list[list.length-1].total,mark=state.history.length&&low!==high;
-$('scoreboard').innerHTML=list.map(p=>`<div class="stand"><strong class="stand-name">${esc(p.name)}${mark&&p.total===low?' 👑':''}${mark&&p.total===high?' 🐢':''}${isWin(p)?' 🏆':''}</strong><div class="stand-score">${p.total}<span>punten</span></div><div class="stand-phase" style="border-color:${neon[Math.min(p.phase,11)-1]}"><b>${p.phase>10?'Klaar':'Fase '+p.phase+' van 10'}</b>${esc(phases[p.phase-1]||'Alle fases gehaald!')}</div></div>`).join('');
+$('scoreboard').innerHTML=list.map(p=>`<div class="stand" data-name="${esc(p.name)}"><strong class="stand-name">${esc(p.name)}${mark&&p.total===low?' 👑':''}${mark&&p.total===high?' 🐢':''}${isWin(p)?' 🏆':''}${p.name===boef?' <span class="boef">'+boefSvg+'</span>':''}</strong><div class="stand-score">${p.total}<span>punten</span></div><div class="stand-phase" style="border-color:${neon[Math.min(p.phase,11)-1]}"><b>${p.phase>10?'Klaar':'Fase '+p.phase+' van 10'}</b>${esc(phases[p.phase-1]||'Alle fases gehaald!')}</div></div>`).join('');
 $('scoreActions').innerHTML=(state.finished?'<button onclick="showWinner()">🏆 Winnaarsshow</button>':'')+(state.history.length?'<button class="secondary" onclick="showCard()">📸 Uitslagkaart</button>':'');fitScore()}
 function fitScore(){
 const view=$('scoreView'),box=$('scoreboard');if(view.classList.contains('hidden'))return;
@@ -284,7 +287,10 @@ function applyTheme(light){document.documentElement.classList.toggle('light',lig
 function toggleTheme(){const light=!document.documentElement.classList.contains('light');applyTheme(light);try{localStorage.setItem('phase10-theme',light?'light':'dark')}catch(e){}}
 let savedTheme;try{savedTheme=localStorage.getItem('phase10-theme')}catch(e){}
 applyTheme(savedTheme==='light');
-$('scoreboard').addEventListener('click',e=>{if(!e.target.closest('.stand'))return;
+$('scoreboard').addEventListener('click',e=>{const row=e.target.closest('.stand');if(!row)return;
+if(boef!==row.dataset.name){boef=row.dataset.name;document.querySelectorAll('.boef').forEach(x=>x.remove());
+const b=document.createElement('span');b.className='boef';b.innerHTML=boefSvg;row.querySelector('.stand-name').append(' ',b);
+if(!calm())b.animate([{transform:'scale(0) rotate(-40deg)'},{transform:'scale(1.4) rotate(10deg)'},{transform:'none'}],{duration:350});fitScore()}
 const c=document.createElement('div');c.className='chor';c.textContent='Chor!!';
 c.style.left=(25+Math.random()*50)+'%';c.style.top=Math.max(e.clientY,innerHeight*.45)+'px';
 c.style.setProperty('--r',(Math.random()*30-15)+'deg');c.style.setProperty('--x',(Math.random()*120-60)+'px');
