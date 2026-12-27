@@ -10,12 +10,41 @@
 :root{color-scheme:dark;--bg:#11101d;--panel:#1c1a2d;--panel2:#25223a;--line:#393550;--txt:#f7f5ff;--muted:#aaa6c2;--accent:#a78bfa;--accent2:#6ee7d8;--danger:#fb7185}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% -10%,#38305c 0,transparent 48%),var(--bg);color:var(--txt);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
 main{max-width:760px;margin:auto;padding:22px 16px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:13px;letter-spacing:.16em;color:var(--muted);font-weight:800}.logo{font-size:32px;font-weight:900;letter-spacing:-.05em;margin:4px 0}.sub{color:var(--muted);font-size:14px}.panel{background:linear-gradient(145deg,#211f35,#191727);border:1px solid var(--line);border-radius:20px;padding:17px;margin-top:16px;box-shadow:0 12px 30px #0002}.panel h2{font-size:18px;margin:0 0 12px}.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.grow{flex:1;min-width:0}button,input{font:inherit}input{width:100%;background:#11101d;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:12px;min-width:0}input[type=number]{text-align:center;font-weight:800;font-size:18px}button{border:0;border-radius:12px;padding:11px 15px;font-weight:750;background:var(--accent);color:#171326;cursor:pointer}button.secondary{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}button.ghost{background:transparent;color:var(--muted);padding:8px}button.danger{background:#4a2030;color:#ffdce3}.players{display:grid;gap:9px}.player{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:9px;align-items:center;background:#ffffff08;border:1px solid #ffffff0d;border-radius:14px;padding:11px}.pill{background:#322d4c;color:#d9ccff;border-radius:99px;padding:5px 10px;font-size:12px;font-weight:800;white-space:nowrap}.score{font-weight:900;font-size:18px;min-width:45px;text-align:right}.small{font-size:12px;color:var(--muted)}.dealer{color:var(--accent2)}.phase-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.phase{padding:10px;background:#ffffff08;border:1px solid #ffffff0d;border-radius:12px;font-size:13px}.phase strong{color:var(--accent2)}.roundrow{display:grid;grid-template-columns:minmax(0,1fr) 105px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.roundrow:last-child{border:0}.checkline{display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--muted);font-size:14px}.checkline input{width:18px;height:18px;accent-color:var(--accent)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.actions button{flex:1}.hidden{display:none!important}.history-item{padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}.winner{border-color:#8b77d8;background:linear-gradient(135deg,#342b58,#201d35)}.empty{color:var(--muted);font-size:14px;text-align:center;padding:14px}.note{color:var(--muted);font-size:12px;margin-top:9px}.tab{display:flex;gap:7px;margin-top:18px}.tab button{flex:1}.tab button.active{background:var(--accent2);color:#10201e}
+.tab button{padding:11px 2px;font-size:13px;min-width:0}
+.tab button#tabScore,.tab button#tabHistory{flex:1.35}
+.lane{margin-bottom:14px}.lane-name{display:flex;justify-content:space-between;font-weight:800;margin-bottom:5px}
+.track{position:relative;height:42px;border-radius:12px;background:repeating-linear-gradient(90deg,#ffffff12 0 2px,transparent 2px 10%),#11101d;border:1px solid var(--line);padding:0 19px}
+.rail{position:relative;height:100%}
+.car{position:absolute;top:4px;width:32px;height:32px;margin-left:-16px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#10101c;font-weight:900;transition:left 1.2s cubic-bezier(.3,1.3,.5,1)}
+.flag{position:absolute;right:3px;top:9px;opacity:.6}
+.kt{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}.kt>div{background:#ffffff08;border:1px solid var(--line);border-radius:14px;padding:12px 6px;min-width:0;overflow-wrap:anywhere}.kt span{display:block;font-size:40px}
+.show .popup{max-height:100%;overflow-y:auto;max-width:380px}
+.podium{display:flex;align-items:flex-end;gap:6px;margin:14px 0}.step{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:800;font-size:14px}.step div{background:linear-gradient(#a78bfa,#4c3f80);border-radius:10px 10px 0 0;font-size:28px;display:flex;align-items:center;justify-content:center;margin-top:6px;transform-origin:bottom;animation:rise .7s ease-out both}
+@keyframes rise{from{transform:scaleY(0)}}
+.award{background:#ffffff0a;border-radius:12px;padding:9px;margin-bottom:7px;font-size:14px}
+.popup .stack button{margin-top:8px}
+.popup img{width:100%;max-height:55vh;object-fit:contain;border-radius:12px}
+.confetti{position:fixed;top:-14px;width:9px;height:14px;z-index:30;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.roundrow{grid-template-columns:54px minmax(0,1fr) 84px;gap:10px}
+.neon{align-self:stretch;display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:200;line-height:1;font-variant-numeric:tabular-nums;color:#eafffb;text-shadow:0 0 4px #fff,0 0 10px var(--accent2),0 0 22px var(--accent2),0 0 40px #14b8a6;border:1.5px solid var(--accent2);border-radius:14px;box-shadow:0 0 8px #6ee7d866,inset 0 0 10px #6ee7d844}
+button.pill{border:1px solid #6d5fa8;padding:7px 11px;min-height:34px}
+.overlay{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;padding:24px;z-index:10}
+.popup{width:100%;max-width:340px;background:var(--panel);border:1px solid var(--accent);border-radius:20px;padding:22px;text-align:center;animation:pop .22s ease-out}
+.popup .what{font-size:21px;font-weight:850;margin:8px 0 18px}
+.popup button{width:100%}
+.toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translate(-50%,-160%);opacity:0;visibility:hidden;background:var(--accent2);color:#10201e;font-weight:850;border-radius:99px;padding:12px 20px;white-space:nowrap;box-shadow:0 8px 30px #0008;transition:transform .3s,opacity .3s,visibility .3s;z-index:20;pointer-events:none}
+.toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
+.slide-in{animation:slideIn .45s ease-out}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+@keyframes slideIn{from{transform:translateX(40px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.confetti{display:none}.car{transition:none}.step div{animation:none}.popup,.slide-in{animation:none}.toast{transition:none}}
 @media(max-width:430px){main{padding:17px 12px 36px}.panel{padding:14px}.phase-grid{grid-template-columns:1fr}.logo{font-size:29px}}
 </style>
 </head>
 <body><main>
 <header class="top"><div><div class="brand">KAARTSPEL · SCORE-APP</div><div class="logo">PHASE <span style="color:var(--accent)">10</span></div><div class="sub">Het scoreblad voor jullie spelavond</div></div><div style="font-size:34px">🃏</div></header>
-<div class="tab"><button id="tabGame" class="active" onclick="showTab('game')">Spel</button><button id="tabHistory" class="secondary" onclick="showTab('history')">Geschiedenis</button></div>
+<div class="tab"><button id="tabGame" class="active" onclick="showTab('game')">Spel</button><button id="tabScore" class="secondary" onclick="showTab('score')">Tussenstand</button><button id="tabLive" class="secondary" onclick="showTab('live')">Live</button><button id="tabHistory" class="secondary" onclick="showTab('history')">Geschiedenis</button></div>
 <section id="gameView">
 <div class="panel" id="setup">
 <h2>Nieuw spel</h2><div class="row"><input id="newName" placeholder="Naam van speler" maxlength="22"><button onclick="addPlayer()">+ Toevoegen</button></div>
@@ -26,12 +55,17 @@ main{max-width:760px;margin:auto;padding:22px 16px 48px}.top{display:flex;align-
 <div id="activeGame" class="hidden">
 <div class="panel"><div class="row between"><div><div class="small">HUIDIGE RONDE</div><div class="logo" id="roundTitle">Ronde 1</div></div><div style="text-align:right"><div class="small">DEALER</div><strong class="dealer" id="dealerName">—</strong></div></div><div class="note">Vul per speler de strafpunten van deze ronde in. Zet het vinkje aan als die speler zijn/haar fase heeft gehaald.</div></div>
 <div class="panel"><h2>Strafpunten deze ronde</h2><div id="roundInputs"></div><div class="actions"><button onclick="saveRound()">Ronde opslaan →</button></div><div class="note">Je kunt elk getal invullen, ook 0. De totaalscore wordt automatisch bijgewerkt.</div></div>
-<div class="panel"><h2>Tussenstand</h2><div id="scoreboard" class="players"></div></div>
 <div class="panel"><h2>Fases</h2><div id="phaseList" class="phase-grid"></div></div>
 <div class="actions"><button class="secondary" onclick="newGame()">Nieuw spel</button><button class="secondary" onclick="undoRound()">Laatste ronde ongedaan maken</button></div>
 </div></section>
+<section id="scoreView" class="hidden"><div class="panel"><h2>Tussenstand</h2><div id="scoreboard" class="players"></div><div class="note">Tik op bijvoorbeeld 2/10 om te zien wat die fase is.</div></div></section>
+<section id="liveView" class="hidden"><div id="dashboard"></div></section>
 <section id="historyView" class="hidden"><div class="panel"><h2>Rondegeschiedenis</h2><div id="historyList" class="empty">Nog geen rondes opgeslagen.</div></div></section>
 </main>
+<div id="phasePopup" class="overlay hidden" onclick="if(event.target===this)closePhase()"><div class="popup" role="dialog" aria-modal="true"><div class="small" id="popupTitle"></div><div class="what" id="popupText"></div><button onclick="closePhase()">Sluiten</button></div></div>
+<div id="winnerShow" class="overlay show hidden"><div class="popup" role="dialog" aria-modal="true"><div id="winnerBody"></div><div class="stack"><button onclick="showCard()">📸 Uitslagkaart delen</button><button class="secondary" onclick="$('winnerShow').classList.add('hidden')">Sluiten</button></div></div></div>
+<div id="cardPopup" class="overlay show hidden"><div class="popup" role="dialog" aria-modal="true"><img id="cardImg" alt="Uitslagkaart"><div class="stack"><button onclick="shareCard()">Delen</button><button class="secondary" onclick="$('cardPopup').classList.add('hidden')">Sluiten</button></div><div class="note">Of houd de afbeelding ingedrukt om hem te bewaren.</div></div></div>
+<div id="toast" class="toast" role="status"></div>
 <script>
 const phases=["2 sets van 3","1 set van 3 + reeks van 4","1 set van 4 + reeks van 4","Reeks van 7","Reeks van 8","Reeks van 9","2 sets van 4","7 kaarten van dezelfde kleur","Set van 5 + set van 2","Set van 5 + set van 3"];
 let state={players:[],dealer:0,round:1,history:[],started:false,finished:false};
@@ -42,24 +76,79 @@ function addPlayer(){let n=$('newName').value.trim();if(!n)return;if(state.playe
 function removePlayer(i){state.players.splice(i,1);renderSetup()}
 function renderSetup(){$('setupPlayers').innerHTML=state.players.map((p,i)=>`<div class="player"><strong>${esc(p.name)}</strong><span class="pill">Speler ${i+1}</span><button class="ghost" onclick="removePlayer(${i})">✕</button></div>`).join('')||'<div class="empty">Voeg spelers toe om te beginnen.</div>';$('firstDealer').innerHTML=state.players.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('')}
 function startGame(){if(state.players.length<2){alert('Voeg minimaal 2 spelers toe.');return}state.players.forEach(p=>{p.phase=1;p.total=0});state.dealer=+$('firstDealer').value||0;state.round=1;state.history=[];state.started=true;state.finished=false;save();render()}
-function showTab(t){$('gameView').classList.toggle('hidden',t!=='game');$('historyView').classList.toggle('hidden',t!=='history');$('tabGame').className=t==='game'?'active':'secondary';$('tabHistory').className=t==='history'?'active':'secondary';if(t==='history')renderHistory()}
-function render(){ $('setup').classList.toggle('hidden',state.started);$('activeGame').classList.toggle('hidden',!state.started);if(!state.started){renderSetup();return}
+function showTab(t){$('gameView').classList.toggle('hidden',t!=='game');$('liveView').classList.toggle('hidden',t!=='live');$('tabLive').className=t==='live'?'active':'secondary';if(t==='live')renderDashboard();$('scoreView').classList.toggle('hidden',t!=='score');$('tabScore').className=t==='score'?'active':'secondary';$('historyView').classList.toggle('hidden',t!=='history');$('tabGame').className=t==='game'?'active':'secondary';$('tabHistory').className=t==='history'?'active':'secondary';if(t==='history')renderHistory()}
+function render(){ if(!$('liveView').classList.contains('hidden'))renderDashboard();
+$('setup').classList.toggle('hidden',state.started);$('activeGame').classList.toggle('hidden',!state.started);if(!state.started){renderSetup();$('scoreboard').innerHTML='<div class="empty">Start eerst een spel.</div>';return}
 $('roundTitle').textContent='Ronde '+state.round;$('dealerName').textContent=state.players[state.dealer]?.name||'—';
-$('roundInputs').innerHTML=state.players.map((p,i)=>`<div class="roundrow"><div><strong>${esc(p.name)}</strong><div class="small">Fase ${p.phase} · ${esc(phases[p.phase-1]||'Klaar!')}</div><label class="checkline"><input type="checkbox" id="done${i}"> Fase gehaald</label></div><input id="points${i}" type="number" min="0" step="1" value="0" inputmode="numeric" aria-label="Strafpunten ${esc(p.name)}"></div>`).join('');
-$('scoreboard').innerHTML=state.players.map(p=>`<div class="player"><div class="grow"><strong>${esc(p.name)}</strong><div class="small">${p.phase>10?'Alle fases gehaald':'Fase '+p.phase+' van 10'}</div></div><span class="pill">${p.phase>10?'Klaar':Math.min(p.phase,10)+'/10'}</span><div class="score">${p.total}</div></div>`).join('');
+$('roundInputs').innerHTML=state.players.map((p,i)=>`<div class="roundrow"><div class="neon" aria-hidden="true">${p.phase>10?'✓':p.phase}</div><div><strong>${esc(p.name)}</strong><div class="small">Fase ${p.phase} · ${esc(phases[p.phase-1]||'Klaar!')}</div><label class="checkline"><input type="checkbox" id="done${i}"> Fase gehaald</label></div><input id="points${i}" type="number" min="0" step="1" value="0" inputmode="numeric" aria-label="Strafpunten ${esc(p.name)}"></div>`).join('');
+$('scoreboard').innerHTML=state.players.map(p=>`<div class="player"><div class="grow"><strong>${esc(p.name)}</strong><div class="small">${p.phase>10?'Alle fases gehaald':'Fase '+p.phase+' van 10'}</div></div><button class="pill" onclick="showPhase(${p.phase})">${p.phase>10?'Klaar':p.phase+'/10'}</button><div class="score">${p.total}</div></div>`).join('');
 $('phaseList').innerHTML=phases.map((p,i)=>`<div class="phase"><strong>Fase ${i+1}</strong><br>${p}</div>`).join('');
-if(state.finished){$('roundInputs').innerHTML='<div class="empty">Het spel is afgelopen. Bekijk de winnaar in de tussenstand.</div>'}
+if(state.finished){$('roundInputs').innerHTML='<div class="empty">Het spel is afgelopen. Bekijk de winnaar in het tabblad Tussenstand.</div>'}
 }
 function saveRound(){if(state.finished)return;let entries=[];state.players.forEach((p,i)=>{let v=Number($('points'+i).value);if(!Number.isFinite(v)||v<0||!Number.isInteger(v)){alert('Vul bij iedere speler een geheel getal van 0 of hoger in.');throw new Error('invalid score')}entries.push({name:p.name,points:v,completed:$('done'+i).checked,oldPhase:p.phase})});
 let completedThis=[];entries.forEach((e,i)=>{state.players[i].total+=e.points;if(e.completed&&state.players[i].phase<=10){state.players[i].phase++;if(state.players[i].phase===11)completedThis.push(i)}});
 state.history.push({round:state.round,dealer:state.players[state.dealer].name,entries});state.dealer=(state.dealer+1)%state.players.length;state.round++;
 if(completedThis.length){state.finished=true;let candidates=completedThis.map(i=>state.players[i]);candidates.sort((a,b)=>a.total-b.total);state.winner=candidates[0].name}
-save();render();if(state.finished)alert('Spel afgelopen! Winnaar: '+state.winner)}
+save();render();
+const box=$('roundInputs').closest('.panel');box.classList.remove('slide-in');void box.offsetWidth;box.classList.add('slide-in');
+box.scrollIntoView({behavior:'smooth',block:'start'});
+toast('✓ Ronde '+(state.round-1)+' opgeslagen');
+if(state.finished)setTimeout(showWinner,900)}
+let toastTimer;
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2200)}
+function showPhase(n){$('popupTitle').textContent=n>10?'KLAAR':'FASE '+n;$('popupText').textContent=phases[n-1]||'Alle fases gehaald!';$('phasePopup').classList.remove('hidden')}
+function closePhase(){$('phasePopup').classList.add('hidden')}
 function undoRound(){if(!state.history.length)return alert('Er is nog geen ronde om terug te draaien.');let h=state.history.pop();h.entries.forEach((e,i)=>{state.players[i].total-=e.points;state.players[i].phase=e.oldPhase});state.round=h.round;state.dealer=(state.dealer-1+state.players.length)%state.players.length;state.finished=false;delete state.winner;save();render()}
-function newGame(){if(!confirm('Nieuw spel starten? De huidige scoregeschiedenis wordt gewist.'))return;state.started=false;state.finished=false;state.history=[];state.players=[];state.round=1;state.dealer=0;save();render()}
+function newGame(){if(!confirm('Nieuw spel starten? De huidige scoregeschiedenis wordt gewist.'))return;lastPos={};state.started=false;state.finished=false;state.history=[];state.players=[];state.round=1;state.dealer=0;save();render()}
 function renderHistory(){if(!state.history.length){$('historyList').innerHTML='<div class="empty">Nog geen rondes opgeslagen.</div>';return}$('historyList').innerHTML=[...state.history].reverse().map(h=>`<div class="history-item"><strong>Ronde ${h.round}</strong> · Dealer: ${esc(h.dealer)}<br>${h.entries.map(e=>`${esc(e.name)}: ${e.points} punten${e.completed?' · fase gehaald':''}`).join(' · ')}</div>`).join('')+(state.finished?`<div class="history-item"><strong>🏆 Winnaar: ${esc(state.winner)}</strong></div>`:'')}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const colors=['#6ee7d8','#a78bfa','#fb7185','#fbbf24','#60a5fa','#a3e635','#f472b6','#fb923c'];
+let lastPos={};
+function ranking(){return[...state.players].sort((a,b)=>(state.finished?(b.name===state.winner)-(a.name===state.winner):0)||b.phase-a.phase||a.total-b.total)}
+const same=(a,b)=>a.phase===b.phase&&a.total===b.total;
+function renderDashboard(){
+if(!state.started){$('dashboard').innerHTML='<div class="panel empty">Start eerst een spel.</div>';return}
+const r=ranking(),first=r[0],last=r[r.length-1],played=state.history.length>0&&!same(first,last);
+const leaders=played?r.filter(p=>state.finished?p.name===state.winner:same(p,first)):[],slow=played?r.filter(p=>same(p,last)):[];
+const names=l=>l.length?l.map(p=>esc(p.name)).join(' & '):'Nog niemand';
+$('dashboard').innerHTML=`<div class="panel"><div class="kt"><div><span>👑</span><div class="small">Koploper</div><strong>${names(leaders)}</strong></div><div><span>🐢</span><div class="small">Hekkensluiter</div><strong>${names(slow)}</strong></div></div></div>
+<div class="panel"><h2>🏁 Racebaan</h2>${state.players.map((p,i)=>`<div class="lane"><div class="lane-name"><span>${esc(p.name)} ${leaders.includes(p)?'👑':''}${slow.includes(p)?'🐢':''}</span><span class="small">${p.phase>10?'Gefinisht':'Fase '+p.phase} · ${p.total} pt</span></div><div class="track"><div class="rail"><div class="car" data-i="${i}" style="left:${lastPos[p.name]??0}%;background:${colors[i%colors.length]}">${esc(Array.from(p.name)[0].toUpperCase())}</div></div><span class="flag">🏁</span></div></div>`).join('')}</div>
+<div class="actions">${state.finished?'<button onclick="showWinner()">🏆 Winnaarsshow</button>':''}${state.history.length?'<button class="secondary" onclick="showCard()">📸 Uitslagkaart</button>':''}</div>`;
+void $('dashboard').offsetWidth;
+document.querySelectorAll('.car').forEach(c=>{const p=state.players[c.dataset.i],x=Math.min(p.phase-1,10)*10;c.style.left=x+'%';lastPos[p.name]=x})}
+function awards(){
+const n=state.players.length,most=Array(n).fill(0),streak=Array(n).fill(0),best=Array(n).fill(0);
+state.history.forEach(h=>h.entries.forEach((e,i)=>{most[i]=Math.max(most[i],e.points);streak[i]=e.completed?streak[i]+1:0;best[i]=Math.max(best[i],streak[i])}));
+const who=(v,t)=>state.players.filter((p,i)=>v[i]===t).map(p=>p.name).join(' & '),out=[];
+const bad=Math.max(...most);if(bad>0)out.push(['🌧️','Pechvogel',who(most,bad),bad+' punten in één ronde']);
+const totals=state.players.map(p=>p.total),low=Math.min(...totals);out.push(['🧊','IJskoud',who(totals,low),'minste strafpunten: '+low]);
+const row=Math.max(...best);if(row>1)out.push(['🔥','On fire',who(best,row),row+' fases op rij']);
+return out}
+function confetti(){for(let i=0;i<90;i++){const c=document.createElement('div');c.className='confetti';c.style.cssText=`left:${Math.random()*100}%;background:${colors[i%colors.length]};animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()}s`;document.body.appendChild(c);setTimeout(()=>c.remove(),5200)}}
+function showWinner(){if(!state.finished)return;const r=ranking();
+const step=(p,h,m)=>p?`<div class="step">${esc(p.name)}<div style="height:${h}px">${m}</div></div>`:'';
+$('winnerBody').innerHTML=`<div class="small">WINNAAR</div><div class="what">👑 ${esc(state.winner)}</div><div class="podium">${step(r[1],75,'🥈')}${step(r[0],110,'🥇')}${step(r[2],50,'🥉')}</div>${awards().map(a=>`<div class="award">${a[0]} <strong>${a[1]}: ${esc(a[2])}</strong><div class="small">${a[3]}</div></div>`).join('')}`;
+$('winnerShow').classList.remove('hidden');confetti()}
+let cardFile;
+function showCard(){
+const r=ranking(),aw=awards(),W=1080,H=360+r.length*120+aw.length*75+100;
+const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+const text=(t,px,py,size,color,align,max,weight)=>{x.font=`${weight||800} ${size}px system-ui,sans-serif`;x.fillStyle=color;x.textAlign=align||'left';x.fillText(t,px,py,max)};
+x.fillStyle='#11101d';x.fillRect(0,0,W,H);x.strokeStyle='#a78bfa';x.lineWidth=8;x.strokeRect(30,30,W-60,H-60);
+text('PHASE 10',W/2,150,90,'#f7f5ff','center');
+text(state.finished?'🏆 '+state.winner+' wint!':'Tussenstand na ronde '+state.history.length,W/2,240,52,'#6ee7d8','center',940);
+r.forEach((p,i)=>{const y=340+i*120;x.fillStyle=i?'#1c1a2d':'#342b58';x.fillRect(70,y-60,940,100);
+text((['🥇','🥈','🥉'][i]||(i+1)+'.')+'  '+p.name,100,y+5,44,'#f7f5ff','left',500);
+text(p.phase>10?'Klaar':'Fase '+p.phase,750,y+5,36,'#aaa6c2','right');
+text(p.total+' pt',980,y+5,44,'#f7f5ff','right',200)});
+aw.forEach((a,i)=>text(`${a[0]} ${a[1]}: ${a[2]}`,W/2,350+r.length*120+i*75,38,'#d9ccff','center',940,600));
+text(new Date().toLocaleDateString('nl-NL'),W/2,H-70,30,'#aaa6c2','center');
+const url=c.toDataURL('image/png'),bin=atob(url.split(',')[1]);
+cardFile=new File([Uint8Array.from(bin,ch=>ch.charCodeAt(0))],'phase10-uitslag.png',{type:'image/png'});
+$('cardImg').src=url;$('winnerShow').classList.add('hidden');$('cardPopup').classList.remove('hidden')}
+function shareCard(){if(navigator.canShare&&navigator.canShare({files:[cardFile]})){navigator.share({files:[cardFile]}).catch(()=>{})}else{const a=document.createElement('a');a.href=$('cardImg').src;a.download=cardFile.name;a.click()}}
 $('newName').addEventListener('keydown',e=>{if(e.key==='Enter')addPlayer()});
 load();render();
-</script></body></html>
+</script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}</script>
+</body></html>
