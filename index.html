@@ -14,7 +14,7 @@ main{max-width:760px;margin:auto;padding:22px 16px 48px}.top{display:flex;align-
 .tab button#tabScore,.tab button#tabHistory{flex:1.35}
 .pts{padding:12px 4px;min-height:52px;background:#11101d;color:var(--txt);border:1px solid var(--line);font-size:20px;font-weight:850;width:100%}
 .pts.auto{border-color:var(--accent2);color:var(--accent2);font-size:14px}
-.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:12px 0;max-height:55vh;overflow-y:auto}
+#customPoints{flex:1}.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:12px 0;max-height:55vh;overflow-y:auto}
 .grid5 button{padding:13px 0;background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
 .grid5 button.sel{background:var(--accent2);color:#10201e}
 .lane{margin-bottom:14px}.lane-name{display:flex;justify-content:space-between;font-weight:800;margin-bottom:5px}
@@ -70,7 +70,7 @@ button.pill{border:1px solid #6d5fa8;padding:7px 11px;min-height:34px}
 <div id="phasePopup" class="overlay hidden" onclick="if(event.target===this)closePhase()"><div class="popup" role="dialog" aria-modal="true"><div class="small" id="popupTitle"></div><div class="what" id="popupText"></div><button onclick="closePhase()">Sluiten</button></div></div>
 <div id="winnerShow" class="overlay show hidden"><div class="popup" role="dialog" aria-modal="true"><div id="winnerBody"></div><div class="stack"><button onclick="showCard()">📸 Uitslagkaart delen</button><button class="secondary" onclick="$('winnerShow').classList.add('hidden')">Sluiten</button></div></div></div>
 <div id="cardPopup" class="overlay show hidden"><div class="popup" role="dialog" aria-modal="true"><img id="cardImg" alt="Uitslagkaart"><div class="stack"><button onclick="shareCard()">Delen</button><button class="secondary" onclick="$('cardPopup').classList.add('hidden')">Sluiten</button></div><div class="note">Of houd de afbeelding ingedrukt om hem te bewaren.</div></div></div>
-<div id="pointsPopup" class="overlay show hidden" onclick="if(event.target===this)closePoints()"><div class="popup" role="dialog" aria-modal="true"><div class="small">STRAFPUNTEN</div><div class="what" id="pointsName" style="margin:4px 0"></div><div class="grid5" id="pointsGrid"></div><div class="actions"><button class="secondary" onclick="pickPoints('')">Wissen</button><button class="secondary" onclick="closePoints()">Sluiten</button></div></div></div>
+<div id="pointsPopup" class="overlay show hidden" onclick="if(event.target===this)closePoints()"><div class="popup" role="dialog" aria-modal="true"><div class="small">STRAFPUNTEN</div><div class="what" id="pointsName" style="margin:4px 0"></div><div class="grid5" id="pointsGrid"></div><div class="row" style="margin-bottom:8px"><input id="customPoints" type="number" min="0" step="1" inputmode="numeric" placeholder="Eigen getal" aria-label="Eigen getal" onkeydown="if(event.key==='Enter')pickCustom()"><button style="width:auto" onclick="pickCustom()">OK</button></div><div class="actions"><button class="secondary" onclick="pickPoints('')">Wissen</button><button class="secondary" onclick="closePoints()">Sluiten</button></div></div></div>
 <div id="toast" class="toast" role="status"></div>
 <script>
 const phases=["2 sets van 3","1 set van 3 + reeks van 4","1 set van 4 + reeks van 4","Reeks van 7","Reeks van 8","Reeks van 9","2 sets van 4","7 kaarten van dezelfde kleur","Set van 5 + set van 2","Set van 5 + set van 3"];
@@ -94,8 +94,9 @@ if(state.finished){$('roundInputs').innerHTML='<div class="empty">Het spel is af
 }
 let picking=0;
 function openPoints(i){picking=i;const cur=$('points'+i).dataset.v;$('pointsName').textContent=state.players[i].name;
-$('pointsGrid').innerHTML=Array.from({length:50},(_,k)=>(k+1)*5).map(v=>`<button class="${cur===String(v)?'sel':''}" onclick="pickPoints(${v})">${v}</button>`).join('');
-$('pointsPopup').classList.remove('hidden');const sel=$('pointsGrid').querySelector('.sel');$('pointsGrid').scrollTop=sel?sel.offsetTop-$('pointsGrid').offsetTop-60:0}
+$('pointsGrid').innerHTML=Array.from({length:30},(_,k)=>(k+1)*5).map(v=>`<button class="${cur===String(v)?'sel':''}" onclick="pickPoints(${v})">${v}</button>`).join('');
+$('customPoints').value=cur&&(+cur>150||+cur%5||cur==='0')?cur:'';$('pointsPopup').classList.remove('hidden');const sel=$('pointsGrid').querySelector('.sel');$('pointsGrid').scrollTop=sel?sel.offsetTop-$('pointsGrid').offsetTop-60:0}
+function pickCustom(){const t=$('customPoints').value,v=Number(t);if(t===''||!Number.isInteger(v)||v<0){toast('Vul een heel getal in');return}pickPoints(v)}
 function closePoints(){$('pointsPopup').classList.add('hidden')}
 function setPoints(i,v,auto){const b=$('points'+i);b.dataset.v=v;b.dataset.auto=auto?'1':'';b.classList.toggle('auto',!!auto);b.innerHTML=auto?'🏆 0<br>winnaar':v===''?'Kies':v}
 function pickPoints(v){
