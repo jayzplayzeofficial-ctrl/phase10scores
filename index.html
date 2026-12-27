@@ -99,6 +99,15 @@ button.pill{border:1px solid #6d5fa8;padding:7px 11px;min-height:34px}
 .player.setup-row{grid-template-columns:minmax(0,1fr) auto auto auto}
 .handle{touch-action:none;cursor:grab;font-size:24px;padding:6px 8px;color:var(--muted);-webkit-user-select:none;user-select:none}
 .player.dragging{position:relative;z-index:2;border-color:var(--accent2);box-shadow:0 0 12px var(--accent2);background:var(--panel2)}
+body{overflow-x:hidden}
+button{transition:transform .15s,background-color .25s,color .25s,border-color .25s,box-shadow .25s}
+button:active{transform:scale(.94)}
+.overlay{transition:opacity .22s,visibility .22s}
+.overlay .popup{animation:none;transition:transform .28s cubic-bezier(.2,.8,.3,1.4)}
+.overlay.hidden{display:flex!important;opacity:0;visibility:hidden;pointer-events:none}
+.overlay.hidden .popup{transform:scale(.86) translateY(16px)}
+body,.panel{transition:background-color .3s,color .3s,border-color .3s}
+@media(prefers-reduced-motion:reduce){button,.overlay,.overlay .popup{transition:none}}
 </style>
 </head>
 <body><main>
@@ -166,8 +175,11 @@ const target=to>from?tops[to]+rows[to].offsetHeight-h-tops[from]:tops[to]-tops[f
 row.style.transition='transform .28s cubic-bezier(.2,.8,.3,1.4)';row.style.transform=`translateY(${target}px)`;
 setTimeout(()=>{state.players.splice(to,0,...state.players.splice(from,1));save();renderSetup();if(to!==from)$('firstDealer').value=0;dragging=false},290)};
 addEventListener('pointermove',move,{passive:false});addEventListener('pointerup',end);addEventListener('pointercancel',end)}
-function startGame(){if(dragging)return;if(state.players.length<2){alert('Voeg minimaal 2 spelers toe.');return}state.players.forEach(p=>{p.phase=1;p.total=0});state.dealer=+$('firstDealer').value||0;state.round=1;state.history=[];state.started=true;state.finished=false;state.early=false;delete state.winner;delete state.winners;save();render()}
-function showTab(t){$('gameView').classList.toggle('hidden',t!=='game');$('scoreView').classList.toggle('hidden',t!=='score');$('tabScore').className=t==='score'?'active':'secondary';$('historyView').classList.toggle('hidden',t!=='history');$('tabGame').className=t==='game'?'active':'secondary';$('tabHistory').className=t==='history'?'active':'secondary';if(t==='history')renderHistory();if(t==='score'){scrollTo({top:0,behavior:'instant'});fitScore()}}
+function startGame(){if(dragging)return;if(state.players.length<2){alert('Voeg minimaal 2 spelers toe.');return}state.players.forEach(p=>{p.phase=1;p.total=0});state.dealer=+$('firstDealer').value||0;state.round=1;state.history=[];state.started=true;state.finished=false;state.early=false;delete state.winner;delete state.winners;save();render();appear($('activeGame'),0,24)}
+const tabs=['game','score','history'];let tab='game';
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function appear(el,x=0,y=0,delay=0){if(!calm())el.animate([{opacity:0,transform:`translate(${x}px,${y}px)`},{opacity:1,transform:'none'}],{duration:300,delay,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'})}
+function showTab(t){const dir=Math.sign(tabs.indexOf(t)-tabs.indexOf(tab));tab=t;$('gameView').classList.toggle('hidden',t!=='game');$('scoreView').classList.toggle('hidden',t!=='score');$('tabScore').className=t==='score'?'active':'secondary';$('historyView').classList.toggle('hidden',t!=='history');$('tabGame').className=t==='game'?'active':'secondary';$('tabHistory').className=t==='history'?'active':'secondary';if(t==='history')renderHistory();if(t==='score'){scrollTo({top:0,behavior:'instant'});fitScore()}if(dir){appear($(t+'View'),dir*70);if(t==='score')document.querySelectorAll('.stand').forEach((r,i)=>appear(r,0,18,80+i*60))}}
 function render(){ $('setup').classList.toggle('hidden',state.started);$('activeGame').classList.toggle('hidden',!state.started);if(!state.started){renderSetup();$('scoreboard').innerHTML='<div class="empty">Start eerst een spel.</div>';$('scoreActions').innerHTML='';return}
 $('finishBtn').classList.toggle('hidden',state.finished);$('prevBtn').classList.toggle('hidden',!state.history.length);
 $('roundTitle').textContent='Ronde '+state.round;$('dealerName').textContent=state.players[state.dealer]?.name||'—';
@@ -193,14 +205,17 @@ if(open.length===1){const w=open[0];setPoints(w,'0',true);$('done'+w).checked=tr
 function saveRound(){if(state.finished)return;
 if(state.players.some((p,i)=>$('points'+i).dataset.v==='')){toast('Vul eerst de strafpunten in');return}
 const entries=state.players.map((p,i)=>({name:p.name,points:Number($('points'+i).dataset.v),completed:$('done'+i).checked,auto:!!$('points'+i).dataset.auto,oldPhase:p.phase}));
-let completedThis=[];entries.forEach((e,i)=>{state.players[i].total+=e.points;if(e.completed&&state.players[i].phase<=10){state.players[i].phase++;if(state.players[i].phase===11)completedThis.push(i)}});
+const before=state.players.map(p=>p.total);let completedThis=[];entries.forEach((e,i)=>{state.players[i].total+=e.points;if(e.completed&&state.players[i].phase<=10){state.players[i].phase++;if(state.players[i].phase===11)completedThis.push(i)}});
 state.history.push({round:state.round,dealer:state.players[state.dealer].name,entries});state.dealer=(state.dealer+1)%state.players.length;state.round++;
 if(completedThis.length){state.finished=true;let candidates=completedThis.map(i=>state.players[i]);candidates.sort((a,b)=>a.total-b.total);state.winner=candidates[0].name;state.winners=[state.winner];state.early=false}
 save();render();
 const box=$('roundInputs').closest('.panel');box.classList.remove('slide-in');void box.offsetWidth;box.classList.add('slide-in');
 box.scrollIntoView({behavior:'smooth',block:'start'});
 toast('✓ Ronde '+(state.round-1)+' opgeslagen');
+countUp(before);
 if(state.finished)setTimeout(showWinner,900)}
+function countUp(before){if(calm())return;document.querySelectorAll('#roundInputs .tot').forEach((el,i)=>{const from=before[i],to=state.players[i].total,start=performance.now();if(from===to)return;
+const tick=now=>{const k=Math.min((now-start)/700,1);el.firstChild.textContent=Math.round(from+(to-from)*k);if(k<1)requestAnimationFrame(tick)};tick(start)})}
 let toastTimer;
 function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2200)}
 function showPhase(n){$('popupTitle').textContent=n>10?'KLAAR':'FASE '+n;$('popupText').textContent=phases[n-1]||'Alle fases gehaald!';$('phasePopup').classList.remove('hidden')}
@@ -218,7 +233,7 @@ function undoRound(){if(state.early){state.finished=false;state.early=false;dele
 if(!state.history.length)return alert('Er is nog geen ronde om terug te draaien.');let h=state.history.pop();h.entries.forEach((e,i)=>{state.players[i].total-=e.points;state.players[i].phase=e.oldPhase});state.round=h.round;state.dealer=(state.dealer-1+state.players.length)%state.players.length;state.finished=false;delete state.winner;delete state.winners;save();render();restoreRound(h)}
 function restoreRound(h){const zeros=h.entries.filter(e=>e.points===0).length;
 h.entries.forEach((e,i)=>{setPoints(i,String(e.points),e.auto??(e.points===0&&zeros===1));$('done'+i).checked=e.completed;syncDone(i)})}
-function newGame(){if(!confirm('Nieuw spel starten? De huidige scoregeschiedenis wordt gewist.'))return;state.started=false;state.finished=false;state.early=false;delete state.winner;delete state.winners;state.history=[];state.players=[];state.round=1;state.dealer=0;save();render()}
+function newGame(){if(!confirm('Nieuw spel starten? De huidige scoregeschiedenis wordt gewist.'))return;state.started=false;state.finished=false;state.early=false;delete state.winner;delete state.winners;state.history=[];state.players=[];state.round=1;state.dealer=0;save();render();appear($('setup'),0,24)}
 function renderHistory(){if(!state.history.length){$('historyList').innerHTML='<div class="empty">Nog geen rondes opgeslagen.</div>';return}$('historyList').innerHTML=[...state.history].reverse().map(h=>`<div class="history-item"><strong>Ronde ${h.round}</strong> · Dealer: ${esc(h.dealer)}<br>${h.entries.map(e=>`${esc(e.name)}: ${e.points} punten${e.completed?' · fase gehaald':''}`).join(' · ')}</div>`).join('')+(state.finished?`<div class="history-item"><strong>🏆 Winnaar: ${esc(state.winner)}</strong></div>`:'')}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const colors=['#6ee7d8','#a78bfa','#fb7185','#fbbf24','#60a5fa','#a3e635','#f472b6','#fb923c'];
@@ -274,6 +289,10 @@ const c=document.createElement('div');c.className='chor';c.textContent='Chor!!';
 c.style.left=(25+Math.random()*50)+'%';c.style.top=Math.max(e.clientY,innerHeight*.45)+'px';
 c.style.setProperty('--r',(Math.random()*30-15)+'deg');c.style.setProperty('--x',(Math.random()*120-60)+'px');
 document.body.appendChild(c);setTimeout(()=>c.remove(),4000)});
+let swipe=null;
+addEventListener('touchstart',e=>{swipe=e.touches.length===1&&e.target.closest('main')&&!e.target.closest('input,select,.handle')?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
+addEventListener('touchend',e=>{if(!swipe||dragging)return;const dx=e.changedTouches[0].clientX-swipe[0],dy=e.changedTouches[0].clientY-swipe[1];swipe=null;
+if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;const next=tabs[tabs.indexOf(tab)+(dx<0?1:-1)];if(next){showTab(next);scrollTo({top:0,behavior:'instant'})}},{passive:true});
 load();state.players.forEach(p=>remember(p.name));render();
 // scherm aan houden zolang er een spel loopt
 let wakeLock=null,waking=false;
