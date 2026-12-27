@@ -267,6 +267,12 @@ c.style.left=(25+Math.random()*50)+'%';c.style.top=Math.max(e.clientY,innerHeigh
 c.style.setProperty('--r',(Math.random()*30-15)+'deg');c.style.setProperty('--x',(Math.random()*120-60)+'px');
 document.body.appendChild(c);setTimeout(()=>c.remove(),4000)});
 load();state.players.forEach(p=>remember(p.name));render();
+// scherm aan houden zolang er een spel loopt
+let wakeLock=null,waking=false;
+async function keepAwake(){if(!('wakeLock' in navigator)||waking)return;
+const want=state.started&&!state.finished&&document.visibilityState==='visible';
+waking=true;try{if(want&&(!wakeLock||wakeLock.released))wakeLock=await navigator.wakeLock.request('screen');else if(!want&&wakeLock){await wakeLock.release();wakeLock=null}}catch(e){}waking=false}
+document.addEventListener('visibilitychange',keepAwake);document.addEventListener('click',keepAwake);keepAwake();
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}</script>
 </body></html>
